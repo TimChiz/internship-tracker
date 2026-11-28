@@ -24,6 +24,9 @@ class Rat:
 RATS = (  # in the order the page flips through them; the finished app will have 8
     Rat("classic", "Classic rat", "images/rats/classic.png"),
     Rat("tough", "Tough rat", "images/rats/tough.png"),  # placeholder art until the real rats are drawn
+    Rat("red", "Red rat", "images/rats/red.png"),
+    Rat("pink", "Pink rat", "images/rats/pink.png"),
+    Rat("chef", "Chef rat", "images/rats/chef.png"),
 )
 
 DEFAULT_RAT = RATS[0]  # the rat the page opens on, and the rat of anyone who hasn't picked one
