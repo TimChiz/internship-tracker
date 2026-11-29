@@ -1,0 +1,174 @@
+/* Styles for the leaderboard on the Friends page (templates/friends/leaderboard.html), following the v0 mock.
+   Colors and fonts come from tokens.css, so it works in day and night mode. */
+
+.leaderboard {
+  color: var(--rr-ink);
+  font-family: var(--rr-font-body);
+}
+
+/* "Leaderboard" in pixel type with a thick underline, and the season beside it */
+
+.leaderboard-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+.leaderboard-title {
+  margin: 0;
+  padding-bottom: 6px;
+  font-family: var(--rr-font-title);
+  font-size: 32px; /* Pixelbasel stays crisp at multiples of 16px */
+  font-weight: 400;
+  line-height: 1;
+  border-bottom: 3px solid var(--rr-ink);
+}
+
+.leaderboard-season {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--rr-ink-2);
+}
+
+/* The table: a cream panel with a dark outline and a hard shadow, like the Applications table */
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--rr-panel);
+  border: 3px solid var(--rr-ink);
+  box-shadow: 6px 6px 0 var(--rr-ink);
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 12px 20px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--rr-band-middle);
+}
+
+.leaderboard-table thead th {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rr-ink-2);
+  border-bottom: 3px solid var(--rr-ink);
+}
+
+.leaderboard-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.leaderboard-rank-col {
+  width: 48px;
+}
+
+.leaderboard-table .leaderboard-cheese-col,
+.leaderboard-table .leaderboard-cheese {
+  text-align: right;
+}
+
+/* Your own row stands out a little, like in the mock */
+.leaderboard-row.is-you {
+  background: var(--rr-band-lower);
+}
+
+/* The rank box. 1st, 2nd and 3rd are gold, silver and bronze; the rest are plain. */
+
+.leaderboard-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  font-family: var(--rr-font-title);
+  font-size: 16px;
+  border: 3px solid var(--rr-ink);
+}
+
+/* Medal colours are light in both modes, so their numbers use the day ink to stay readable at night */
+.leaderboard-rank.rank-1 { background: #F7C35F; color: #2B1B12; }
+.leaderboard-rank.rank-2 { background: #D6DCE4; color: #2B1B12; }
+.leaderboard-rank.rank-3 { background: #E0A46C; color: #2B1B12; }
+
+/* The player: rat, name and the YOU tag */
+
+.leaderboard-player {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.leaderboard-rat {
+  display: block;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: contain; /* rats differ in shape, so each fits inside the same square */
+}
+
+.leaderboard-name {
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere; /* long names wrap instead of pushing the cheese off the table */
+}
+
+.leaderboard-you {
+  flex: none;
+  padding: 2px 8px;
+  font-family: var(--rr-font-button);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--rr-action-text);
+  background: var(--rr-action);
+}
+
+/* The cheese count, in big pixel numbers */
+
+.leaderboard-cheese {
+  font-family: var(--rr-font-title);
+  font-size: 32px;
+  line-height: 1;
+}
+
+/* With no friends yet */
+
+.leaderboard-nudge {
+  margin: 20px 0 0;
+  font-size: 16px;
+  color: var(--rr-ink-2);
+}
+
+/* Hidden on screen, but still read out by screen readers */
+.leaderboard .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Narrow windows: tighter spacing and smaller rank boxes and rats, so names have room,
+   and the YOU tag drops under the name instead of squeezing it */
+
+@media (max-width: 600px) {
+  .leaderboard-table th,
+  .leaderboard-table td { padding: 10px 8px; }
+  .leaderboard-table thead th { letter-spacing: 0; }
+  .leaderboard-rank-col { width: 32px; }
+  .leaderboard-rank { min-width: 32px; height: 32px; }
+  .leaderboard-player { flex-wrap: wrap; gap: 4px 8px; }
+  .leaderboard-rat { width: 36px; height: 36px; }
+  .leaderboard-name { font-size: 15px; }
+}

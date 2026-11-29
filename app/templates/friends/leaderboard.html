@@ -1,0 +1,53 @@
+{# The leaderboard on the Friends page (issue #61): you and your accepted friends, ranked by cheese this season.
+   Styled by css/leaderboard.css. To show it, load that CSS file and put {% include "friends/leaderboard.html" %}
+   in the leaderboard section of the Friends page.
+
+   It needs these from the route (built by build_leaderboard, issue #52):
+   - season_label: the season shown above the table, e.g. "2026-27".
+   - leaderboard: one entry per person, already sorted and ranked, each with:
+       rank         the place to show, e.g. 1. People tied on cheese share a rank (1, 2, 2, 4).
+       username     their rat's name.
+       rat_image    their rat's picture as a path inside app/static, e.g. "images/rats/chef.png".
+       cheese       how many applications they've sent this season.
+       is_you       true on the logged-in user's own row.
+       applications the applications they sent this season (used by the friends' applications list, #62),
+                    each with company, role and applied_on.
+   With no friends yet, leaderboard holds just you, and an option to add a friend shows under the table. #}
+<section class="leaderboard" aria-labelledby="leaderboard-title">
+  <div class="leaderboard-heading">
+    <h2 id="leaderboard-title" class="leaderboard-title">Leaderboard</h2>
+    <p class="leaderboard-season">Season {{ season_label }}</p>
+  </div>
+
+  <table class="leaderboard-table">
+    <thead>
+      <tr>
+        <th scope="col" class="leaderboard-rank-col"><span class="visually-hidden">Rank</span></th>
+        <th scope="col">Player</th>
+        <th scope="col" class="leaderboard-cheese-col">Cheese</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in leaderboard %}
+      <tr class="leaderboard-row{% if entry.is_you %} is-you{% endif %}">
+        <td>
+          {# 1st, 2nd and 3rd get gold, silver and bronze boxes; tied players share a rank, so they share a colour #}
+          <span class="leaderboard-rank{% if entry.rank <= 3 %} rank-{{ entry.rank }}{% endif %}">{{ entry.rank }}</span>
+        </td>
+        <td>
+          <div class="leaderboard-player">
+            <img class="leaderboard-rat" src="{{ url_for('static', filename=entry.rat_image) }}" alt=""> {# the username already says who it is #}
+            <span class="leaderboard-name">{{ entry.username }}</span>
+            {% if entry.is_you %}<span class="leaderboard-you">YOU</span>{% endif %}
+          </div>
+        </td>
+        <td class="leaderboard-cheese">{{ entry.cheese }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if leaderboard|length == 1 %}
+  <p class="leaderboard-nudge">It's just you for now. Add a friend to see who has the most cheese!</p>
+  {% endif %}
+</section>
