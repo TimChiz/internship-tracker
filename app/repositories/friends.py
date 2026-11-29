@@ -1,5 +1,5 @@
 from app import db
-from app.models import FriendRequest
+from app.models import FriendRequest, User
 from sqlalchemy import and_, or_
 from app.models import FriendRequest
 
@@ -67,3 +67,31 @@ class FriendRepository:
         Stages a request to be deleted from the DB (for example when someone rejects your invitation); (it will then committed in DB in the service)
         """
         db.session.delete(request)
+
+    @staticmethod
+    def incoming_pending(user_id: int) -> list[FriendRequest]:
+        """Pending requests sent TO this user, oldest first (the ones they can accept or decline)."""
+        # The (to_user_id, status) index in models.py was made for this query.
+        return (
+            FriendRequest.query.filter_by(to_user_id=user_id, status="pending")
+            .order_by(FriendRequest.created_at)
+            .all()
+        )
+
+    @staticmethod
+    def outgoing_pending(user_id: int) -> list[FriendRequest]:
+        """Pending requests sent BY this user, oldest first (the ones they can cancel)."""
+        return (
+            FriendRequest.query.filter_by(from_user_id=user_id, status="pending")
+            .order_by(FriendRequest.created_at)
+            .all()
+        )
+
+    @staticmethod
+    def friends_of(user_id: int) -> list[User]:
+        """
+        To obtain a list of this user's friends (as User objects), sorted by username (A→Z).
+        """
+        friend_ids = FriendRepository.get_friend_ids(user_id)
+        # .in_(ids) is SQL "WHERE id IN (7, 4, …)". An empty list gives [].
+        return User.query.filter(User.id.in_(friend_ids)).order_by(User.username).all()

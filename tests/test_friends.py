@@ -350,6 +350,37 @@ class FriendsTest(unittest.TestCase):
 
         with self.assertRaises(NotFoundError):
             remove_friend(self.klara, self.litong.id)
-            
+    
+        # --- incoming_pending / outgoing_pending / friends_of ---
+
+    def test_incoming_pending_only_has_pending_requests_sent_to_me(self):
+        self.add_example_requests()
+
+        # Tim received Klara's pending request.
+        incoming = FriendRepository.incoming_pending(self.timu.id)
+
+        self.assertEqual([r.id for r in incoming], [self.klara_to_timu.id])
+        # Klara received Ahmed's request, but it's already accepted, so it's not pending.
+        self.assertEqual(FriendRepository.incoming_pending(self.klara.id), [])
+
+    def test_outgoing_pending_only_has_pending_requests_I_sent(self):
+        self.add_example_requests()
+
+        outgoing = FriendRepository.outgoing_pending(self.klara.id)
+
+        # Klara→Tim is pending; Klara→Litong is accepted, so it's left out.
+        self.assertEqual([r.id for r in outgoing], [self.klara_to_timu.id])
+
+    def test_friends_of_gives_users_sorted_by_username(self):
+        self.add_example_requests()
+
+        friends = FriendRepository.friends_of(self.klara.id)
+
+        # Ahmed before Litong (A→Z); Tim is only pending, so he's not here.
+        self.assertEqual([u.username for u in friends], ["ahmed", "litong"])
+
+    def test_friends_of_with_no_friends_is_empty(self):
+        self.assertEqual(FriendRepository.friends_of(self.noku.id), [])
+
 if __name__ == "__main__":
     unittest.main()
