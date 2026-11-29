@@ -1,13 +1,13 @@
 {# The Social tab of the Applications page (issue #57): add a friend, the leaderboard and friends' applications.
-   It follows the v0 mock without the streak, and has no race track. It's on the page next to the You tab, and
-   css/tabs.css shows it while the address ends in #social, so switching tabs never reloads. Styled by css/friends.css. #}
+   The race track stays on the You tab. This tab is on the page next to the You tab, and css/tabs.css shows it
+   while the address ends in #social, so switching tabs never reloads. Styled by css/friends.css. #}
 <div class="social-tab">
   <h1 class="visually-hidden">Social</h1> {# the toggle in the header already shows which tab is open #}
 
   <div class="band-middle">
     <div class="page-width social-top">
       {# Friend requests (#60). Sending stays switched off until the friends routes exist (#51): then #60 gives the
-         form its action and removes disabled. The mock's "Sync applications" and "Invite to gang count" are left out. #}
+         form its action and removes disabled. #}
       <section class="panel add-friend" aria-labelledby="add-friend-title">
         <h2 id="add-friend-title" class="social-title">Add friend</h2>
         <form class="add-friend-form">

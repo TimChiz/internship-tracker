@@ -23,16 +23,21 @@
   top: 0;
 }
 
-/* Which tab shows: Social while the address ends in #social, You the rest of the time */
+/* Which tab shows: Social while the address ends in #social, You the rest of the time.
+   The header follows: the user's rat on the You tab, the lineup of every rat on the Social tab. The count stays. */
 body:has(#social:target) .you-tab,
-body:not(:has(#social:target)) .social-tab {
+body:has(#social:target) .app-header-rat-image,
+body:not(:has(#social:target)) .social-tab,
+body:not(:has(#social:target)) .rat-lineup {
   display: none;
 }
 
 /* A quick fade-in when switching. A plain page load has no #, so saving a form doesn't fade the table. */
 @media (prefers-reduced-motion: no-preference) {
   body:has(#you:target) .you-tab,
-  body:has(#social:target) .social-tab {
+  body:has(#you:target) .app-header-rat-image,
+  body:has(#social:target) .social-tab,
+  body:has(#social:target) .rat-lineup {
     animation: tab-in 160ms ease-out;
   }
 }

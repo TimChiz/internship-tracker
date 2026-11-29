@@ -35,10 +35,9 @@
   font-size: 64px; /* names over 10 characters */
 }
 
-/* The You/Social toggle: two halves of one box, like the v0 mock. tabs.css darkens the open tab's half. */
+/* The You/Social toggle: two halves of one box. tabs.css darkens the open tab's half. */
 
 .tab-toggle {
-  flex: none;
   display: flex;
   border: 3px solid var(--rr-ink);
   box-shadow: 4px 4px 0 var(--rr-ink); /* a hard shadow, like the buttons */
@@ -83,18 +82,30 @@
   outline-offset: 3px;
 }
 
-/* The user's rat, with the number of applications they've sent beside it */
+/* The right-hand column: the user's rat with the number of applications they've sent beside it, and the
+   You/Social toggle under them. When the header is short of room (a long name, a narrow window), this column
+   gives way before the name does, so the name stays on one line: on the Social tab, the rats crowd closer. */
+
+.app-header-side {
+  flex: 1000 1 0; /* takes the header's spare room ahead of the name... */
+  max-width: max-content; /* ...but never more than it needs */
+  min-width: 190px; /* always room for the toggle */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
 
 .app-header-rat {
-  flex: none;
+  max-width: 100%;
   display: flex;
-  align-items: flex-start; /* the count sits level with the rat's head */
+  align-items: flex-start; /* the count sits level with the rats' heads */
   gap: 8px;
 }
 
 .app-header-rat-image {
   display: block;
-  height: 96px;
+  height: 64px;
   width: auto;
 }
 
@@ -112,6 +123,42 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* The Social tab's banner: every rat clustered in a row, each tucked behind the one before it, with the user's
+   own rat in front. tabs.css shows it in place of the single rat on the Social tab. If the row runs short of
+   room, the rats crowd closer still, each one's tail slipping behind the next rat (they all face left). */
+
+.rat-lineup {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end; /* every rat stands on the same line */
+}
+
+.lineup-slot {
+  flex: 0 1 auto;
+  min-width: 0; /* a slot can get narrower than its rat, which then pokes out behind the next one */
+}
+
+.lineup-slot + .lineup-slot {
+  margin-left: -22px; /* the overlap that clusters them */
+}
+
+.lineup-slot:last-child,
+.lineup-slot.is-yours {
+  flex-shrink: 0; /* the user's rat and the last rat always show in full */
+}
+
+.lineup-slot.is-yours {
+  position: relative;
+  z-index: 1; /* in front of the rats on either side */
+}
+
+.lineup-rat {
+  display: block;
+  height: 64px; /* the same height as the single rat; rats differ in shape, so only the height is set */
+  width: auto;
 }
 
 /* Smooth page changes: saving a form reloads the page, so the browser blends the old page into the new one
@@ -134,18 +181,22 @@
   .app-header-row { gap: 16px; }
   .app-header-name { font-size: 64px; }
   .app-header-name.is-long { font-size: 48px; }
-  .app-header-rat-image { height: 64px; }
+  .app-header-rat-image,
+  .lineup-rat { height: 48px; }
   .app-header-count { font-size: 32px; }
   .tab-link { padding: 8px 12px; font-size: 14px; }
+  .app-header-side { min-width: 160px; gap: 8px; }
+  .lineup-slot + .lineup-slot { margin-left: -16px; }
 }
 
-/* Phones: the toggle gets its own row at the bottom of the header */
+/* Phones: the rat, count and toggle get their own row at the bottom of the header */
 
 @media (max-width: 600px) {
   .app-header-row { gap: 12px; flex-wrap: wrap; }
-  .app-header-name { flex-basis: 0; font-size: 48px; } /* shrinks instead of pushing the rat onto the next row */
+  .app-header-name { flex-basis: 0; font-size: 48px; } /* shrinks instead of pushing the switch onto the next row */
   .app-header-name.is-long { font-size: 32px; }
-  .app-header-rat-image { height: 48px; }
-  .tab-toggle { order: 1; width: 100%; box-sizing: border-box; }
+  .app-header-side { order: 1; flex: 0 0 100%; max-width: none; align-items: stretch; }
+  .app-header-rat { justify-content: center; }
+  .tab-toggle { box-sizing: border-box; }
   .tab-link { flex: 1; text-align: center; }
 }

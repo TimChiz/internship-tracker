@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from app.models import Application, User
-from app.services.rats import get_rat
+from app.services.rats import RATS, Rat, get_rat
 from app.services.stats import count_sent, was_sent
 
 
@@ -15,19 +15,26 @@ class HeaderData:
         username: the name shown in big type.
         rat_image: the picture of the rat the user picked on Name Your Rat, as a path inside app/static,
             for url_for('static', filename=...). The race track's car uses it too.
+        rat_key: the key of the user's rat, e.g. "classic", so the Social tab's lineup can put it in front.
+        rats: every rat in the game, in picker order, for the lineup in the header on the Social tab.
         sent_count: the number shown beside the rat: every application the user has ever sent.
     """
 
     username: str
     rat_image: str
+    rat_key: str
+    rats: tuple[Rat, ...]
     sent_count: int
 
 
 def get_header_data(user: User) -> HeaderData:
     """Build the header for this user."""
+    rat = get_rat(user.rat)  # anyone who hasn't picked a rat gets the default one
     return HeaderData(
         username=user.username,
-        rat_image=get_rat(user.rat).image,  # anyone who hasn't picked a rat gets the default one
+        rat_image=rat.image,
+        rat_key=rat.key,
+        rats=RATS,
         sent_count=count_sent(user),
     )
 

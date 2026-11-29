@@ -271,14 +271,20 @@ class HeaderOnPageTest(HeaderTestCase):
         self.assertIn('class="race-track"', html)  # resting, not racing
 
     def test_header_and_car_show_each_users_own_rat(self):
-        """The header and the race car both show the logged-in user's rat, not another user's."""
+        """The header's rat and the race car both show the logged-in user's rat, not another user's.
+
+        (The Social tab's lineup in the header shows every rat on purpose, so only these two parts are checked.)
+        """
         choose_rat(self.user, get_rat("tough"))
         choose_rat(self.other_user, get_rat("classic"))
 
         html = self.table()
+        header_rat = html.split('<img class="app-header-rat-image"', 1)[1].split(">", 1)[0]
+        car = html.split('<div class="racer">', 1)[1].split("</div>", 1)[0]
 
-        self.assertEqual(html.count("images/rats/tough.png"), 2)  # once in the header, once in the car
-        self.assertNotIn("images/rats/classic.png", html)
+        for part in (header_rat, car):
+            self.assertIn("images/rats/tough.png", part)
+            self.assertNotIn("images/rats/classic.png", part)
 
     def test_edit_and_delete_pages_show_the_header(self):
         """The edit page and the delete confirmation have the same header."""
