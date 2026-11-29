@@ -1,6 +1,7 @@
 {# The Applications page (issue #29): the table, grouped into sections, and the Add popup.
    The layout and every state follow product/applications_table_plan.md (issue #20). No JavaScript:
-   the popup opens with HTML's popover attribute, and "See more" uses a <details> tag. #}
+   the popup opens with HTML's popover attribute, "See more" uses a <details> tag, and the toggle in the
+   header switches to the Social tab (#57) through the address (see css/tabs.css). #}
 {% extends "applications/layout.html" %}
 {% from "applications/fields.html" import application_fields %}
 
@@ -61,6 +62,15 @@
 
 {% block title_actions %}
 <button type="button" class="rr-btn" popovertarget="add-popup">+ ADD</button>
+{% endblock %}
+
+{# Two tabs on one page. You: this page's title, race track and table, from the layout (super()).
+   Social: friends/social_tab.html. css/tabs.css shows one of them, picked by the address. #}
+{% block main %}
+<span id="you" class="tab-marker"></span> {# what /applications#you points at #}
+<span id="social" class="tab-marker"></span> {# what /applications#social points at #}
+<div class="you-tab">{{ super() }}</div>
+{% include "friends/social_tab.html" %}
 {% endblock %}
 
 {% block content %}

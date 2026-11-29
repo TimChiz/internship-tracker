@@ -1,15 +1,21 @@
-{# The shared header for every logged-in page: RR logo, the username in big type, the user's rat with
-   the count of applications they've sent, Log out, and the day/night switch. Styled by css/app_header.css.
+{# The shared header for every logged-in page: RR logo, the username in big type, the You/Social toggle, the user's
+   rat with the count of applications they've sent, Log out, and the day/night switch. Styled by css/app_header.css.
 
    Pages that extend applications/layout.html already have it. To use it on another page:
    1. In the route, pass header=get_header_data(current_user) from app/services/header.py.
-   2. In the <head>, load js/theme.js, then css/header_parts.css and css/app_header.css.
+   2. In the <head>, load js/theme.js, then css/header_parts.css, css/app_header.css and css/tabs.css.
    3. Put {% include "components/app_header.html" %} at the top of the <body>. #}
 {% from "components/header_parts.html" import logo_link, theme_switch %}
 <header class="app-header">
   <div class="app-header-row">
     {{ logo_link(url_for('applications.index')) }}
     <p class="app-header-name{% if header.username|length > 10 %} is-long{% endif %}">{{ header.username }}</p> {# long names get smaller type so they stay on one line #}
+    {# The You/Social toggle (#57): plain links to the two tabs of the Applications page. On that page they switch
+       tabs without reloading; on any other page they open it on that tab. css/tabs.css explains how. #}
+    <nav class="tab-toggle" aria-label="Tabs">
+      <a class="tab-link tab-link-you" href="{{ url_for('applications.index') }}#you">YOU<span class="visually-hidden tab-link-state"> (open)</span></a>
+      <a class="tab-link tab-link-social" href="{{ url_for('applications.index') }}#social">SOCIAL<span class="visually-hidden tab-link-state"> (open)</span></a> {# "(open)" is read out after the open tab #}
+    </nav>
     <div class="app-header-rat">
       <img class="app-header-rat-image" src="{{ url_for('static', filename=header.rat_image) }}" alt="Your rat"> {# the rat picked on Name Your Rat; rats differ in shape, so the CSS sets only its height #}
       <p class="app-header-count" title="Applications sent">

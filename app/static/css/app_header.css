@@ -35,6 +35,42 @@
   font-size: 64px; /* names over 10 characters */
 }
 
+/* The You/Social toggle: two halves of one box, like the v0 mock. tabs.css darkens the open tab's half. */
+
+.tab-toggle {
+  flex: none;
+  display: flex;
+  border: 3px solid var(--rr-ink);
+  box-shadow: 4px 4px 0 var(--rr-ink); /* a hard shadow, like the buttons */
+}
+
+.tab-link {
+  --tab-text: var(--rr-ink); /* a closed tab: dark on cream */
+  --tab-fill: var(--rr-panel);
+  padding: 10px 18px;
+  font-family: var(--rr-font-button); /* Chava: capitals only, like every button */
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--tab-text);
+  background: var(--tab-fill);
+  text-decoration: none;
+}
+
+.tab-link + .tab-link {
+  border-left: 3px solid var(--rr-ink); /* the line between the halves */
+}
+
+.tab-link:hover {
+  color: var(--tab-text); /* keeps the tab's own color instead of the usual link hover */
+  text-decoration: underline;
+}
+
+.tab-link:focus-visible {
+  outline: 3px solid var(--rr-ink);
+  outline-offset: 3px;
+}
+
 /* Log out: the underlined text button from applications.css, sitting between the rat and the switch */
 
 .app-header-logout {
@@ -95,15 +131,21 @@
 /* Narrower windows: everything steps down a size, staying on multiples of 16px */
 
 @media (max-width: 900px) {
+  .app-header-row { gap: 16px; }
   .app-header-name { font-size: 64px; }
   .app-header-name.is-long { font-size: 48px; }
   .app-header-rat-image { height: 64px; }
   .app-header-count { font-size: 32px; }
+  .tab-link { padding: 8px 12px; font-size: 14px; }
 }
 
+/* Phones: the toggle gets its own row at the bottom of the header */
+
 @media (max-width: 600px) {
-  .app-header-row { gap: 12px; }
-  .app-header-name { font-size: 48px; }
+  .app-header-row { gap: 12px; flex-wrap: wrap; }
+  .app-header-name { flex-basis: 0; font-size: 48px; } /* shrinks instead of pushing the rat onto the next row */
   .app-header-name.is-long { font-size: 32px; }
   .app-header-rat-image { height: 48px; }
+  .tab-toggle { order: 1; width: 100%; box-sizing: border-box; }
+  .tab-link { flex: 1; text-align: center; }
 }
