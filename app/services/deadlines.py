@@ -1,6 +1,6 @@
 from datetime import date, datetime, time, timedelta
 
-from app.constants import TO_APPLY_STATUSES
+from app.constants import SEASON_END, SEASON_START, TO_APPLY_STATUSES
 
 
 def get_week_bounds(today: date) -> tuple[datetime, datetime]:
@@ -11,6 +11,37 @@ def get_week_bounds(today: date) -> tuple[datetime, datetime]:
     # The next Monday is the exclusive end of the week.
     end = start + timedelta(days=7)
     return start, end
+
+
+def season_bounds(application_date: date) -> tuple[date, date]:
+    """Return the inclusive June 1-to-May 31 season containing a date.
+
+    Dates on June 1 belong to the season beginning that year, while dates
+    from January through May belong to the season that began the prior year.
+    The returned pair can be compared directly with ``start <= date <= end``.
+    """
+    start_month, start_day = SEASON_START
+    end_month, end_day = SEASON_END
+
+    start_year = (
+        application_date.year
+        if (application_date.month, application_date.day) >= (start_month, start_day)
+        else application_date.year - 1
+    )
+    return (
+        date(start_year, start_month, start_day),
+        date(start_year + 1, end_month, end_day),
+    )
+
+
+def season_label(application_date: date) -> str:
+    """Return the season name for a date, such as ``2025-26``.
+
+    The label uses the starting year and the final two digits of the ending
+    year so it remains easy to read on leaderboards and in headings.
+    """
+    start, end = season_bounds(application_date)
+    return f"{start.year}-{str(end.year)[-2:]}"
 
 
 def format_date(value: date) -> str:

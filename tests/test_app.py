@@ -1,7 +1,10 @@
 #tests for the app; run all tests from the repo root with `python -m unittest discover tests`
 # -> discover searches the tests/ folder for files named test*.py, finds the classes that inherit from unittest.TestCase, and runs every method whose name starts with "test"
 
+import sqlite3
+import tempfile
 import unittest #Python's built-in testing framework (we'll learn about it later in the course)
+from pathlib import Path
 
 from app import create_app
 

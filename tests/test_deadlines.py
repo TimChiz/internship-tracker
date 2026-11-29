@@ -2,10 +2,52 @@ import unittest
 from datetime import date, datetime
 
 from app.constants import STATUS_OPTIONS, TO_APPLY_STATUSES
-from app.services.deadlines import format_date, get_deadline_label, get_week_bounds
+from app.services.deadlines import (
+    format_date,
+    get_deadline_label,
+    get_week_bounds,
+    season_bounds,
+    season_label,
+)
 
 
 class DeadlineTests(unittest.TestCase):
+    def test_season_bounds_include_may_31_and_start_on_june_1(self):
+        self.assertEqual(
+            season_bounds(date(2026, 4, 1)),
+            (date(2025, 6, 1), date(2026, 5, 31)),
+        )
+        self.assertEqual(
+            season_bounds(date(2026, 6, 1)),
+            (date(2026, 6, 1), date(2027, 5, 31)),
+        )
+        self.assertEqual(
+            season_bounds(date(2026, 5, 31)),
+            (date(2025, 6, 1), date(2026, 5, 31)),
+        )
+
+    def test_season_bounds_cover_dates_before_and_after_season_edges(self):
+        cases = (
+            (date(2025, 5, 31), (date(2024, 6, 1), date(2025, 5, 31))),
+            (date(2025, 6, 1), (date(2025, 6, 1), date(2026, 5, 31))),
+            (date(2026, 5, 31), (date(2025, 6, 1), date(2026, 5, 31))),
+            (date(2026, 6, 1), (date(2026, 6, 1), date(2027, 5, 31))),
+        )
+        for application_date, expected in cases:
+            with self.subTest(application_date=application_date):
+                self.assertEqual(season_bounds(application_date), expected)
+
+    def test_season_label_uses_start_year_and_short_end_year(self):
+        cases = (
+            (date(2026, 4, 1), "2025-26"),
+            (date(2026, 5, 31), "2025-26"),
+            (date(2026, 6, 1), "2026-27"),
+            (date(2027, 5, 31), "2026-27"),
+        )
+        for application_date, expected in cases:
+            with self.subTest(application_date=application_date):
+                self.assertEqual(season_label(application_date), expected)
+
     def test_week_bounds_start_monday_and_end_next_monday(self):
         start, end = get_week_bounds(date(2026, 10, 21))
 
