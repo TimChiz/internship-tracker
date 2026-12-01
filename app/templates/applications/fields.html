@@ -32,7 +32,7 @@
 
 <div class="field">
   <label for="url">Link</label>
-  {# Scheme-less pasted links get https:// added by the form handler. #}
+  {# Scheme-less typed or pasted links get https:// added by the form handler. #}
   <input id="url" name="url" type="url" class="rr-input" maxlength="2048" placeholder="company.com/jobs"
          value="{{ form_values.get('url', '') }}" {{ error_attributes(form_errors, 'url') }}>
   {{ field_error(form_errors, "url") }}
