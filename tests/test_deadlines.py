@@ -12,30 +12,40 @@ from app.services.deadlines import (
 
 
 class DeadlineTests(unittest.TestCase):
-    def test_season_bounds_include_may_31_and_start_on_june_1(self):
-        self.assertEqual(
-            season_bounds(date(2026, 4, 1)),
-            (date(2025, 6, 1), date(2026, 5, 31)),
-        )
-        self.assertEqual(
-            season_bounds(date(2026, 6, 1)),
-            (date(2026, 6, 1), date(2027, 5, 31)),
-        )
-        self.assertEqual(
-            season_bounds(date(2026, 5, 31)),
-            (date(2025, 6, 1), date(2026, 5, 31)),
-        )
+    def test_season_bounds_are_half_open_datetimes(self):
+        start, end = season_bounds(date(2026, 11, 30))
 
-    def test_season_bounds_cover_dates_before_and_after_season_edges(self):
+        # Midnight June 1 to midnight the next June 1.
+        self.assertEqual(start, datetime(2026, 6, 1))
+        self.assertEqual(end, datetime(2027, 6, 1))
+
+    def test_season_bounds_around_the_edges(self):
+        # (today, expected (start, end))
         cases = (
-            (date(2025, 5, 31), (date(2024, 6, 1), date(2025, 5, 31))),
-            (date(2025, 6, 1), (date(2025, 6, 1), date(2026, 5, 31))),
-            (date(2026, 5, 31), (date(2025, 6, 1), date(2026, 5, 31))),
-            (date(2026, 6, 1), (date(2026, 6, 1), date(2027, 5, 31))),
+            # The last day of the old season.
+            (date(2026, 5, 31), (datetime(2025, 6, 1), datetime(2026, 6, 1))),
+            # The first day of the new season.
+            (date(2026, 6, 1), (datetime(2026, 6, 1), datetime(2027, 6, 1))),
+            # A new calendar year, but still the same season.
+            (date(2027, 1, 1), (datetime(2026, 6, 1), datetime(2027, 6, 1))),
         )
-        for application_date, expected in cases:
-            with self.subTest(application_date=application_date):
-                self.assertEqual(season_bounds(application_date), expected)
+        for today, expected in cases:
+            # subTest = if one case fails, the output says which date it was.
+            with self.subTest(today=today):
+                self.assertEqual(season_bounds(today), expected)
+
+    def test_an_application_sent_late_on_may_31_still_counts(self):
+        # The bug this design prevents: with an inclusive "May 31" end,
+        # anything sent during May 31 would fall outside the season.
+        start, end = season_bounds(date(2026, 5, 31))
+
+        sent_late_on_may_31 = datetime(2026, 5, 31, 23, 59)
+        sent_at_midnight_june_1 = datetime(2026, 6, 1, 0, 0)
+
+        # The same check count_sent_between does: start <= applied_at < end.
+        self.assertTrue(start <= sent_late_on_may_31 < end)
+        # Midnight on June 1 belongs to the NEXT season, not this one.
+        self.assertFalse(start <= sent_at_midnight_june_1 < end)
 
     def test_season_label_uses_start_year_and_short_end_year(self):
         cases = (

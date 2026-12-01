@@ -1,6 +1,6 @@
 from datetime import date, datetime, time, timedelta
 
-from app.constants import SEASON_END, SEASON_START, TO_APPLY_STATUSES
+from app.constants import SEASON_START_MONTH, TO_APPLY_STATUSES
 
 
 def get_week_bounds(today: date) -> tuple[datetime, datetime]:
@@ -13,34 +13,29 @@ def get_week_bounds(today: date) -> tuple[datetime, datetime]:
     return start, end
 
 
-def season_bounds(application_date: date) -> tuple[date, date]:
-    """Return the inclusive June 1-to-May 31 season containing a date.
-
-    Dates on June 1 belong to the season beginning that year, while dates
-    from January through May belong to the season that began the prior year.
-    The returned pair can be compared directly with ``start <= date <= end``.
+def season_bounds(today: date) -> tuple[datetime, datetime]:
     """
-    start_month, start_day = SEASON_START
-    end_month, end_day = SEASON_END
+    Return the application season that today's date falls in.
 
-    start_year = (
-        application_date.year
-        if (application_date.month, application_date.day) >= (start_month, start_day)
-        else application_date.year - 1
-    )
-    return (
-        date(start_year, start_month, start_day),
-        date(start_year + 1, end_month, end_day),
-    )
-
-
-def season_label(application_date: date) -> str:
-    """Return the season name for a date, such as ``2025-26``.
-
-    The label uses the starting year and the final two digits of the ending
-    year so it remains easy to read on leaderboards and in headings.
+    Half-open intervals (t is in the season if start <= t < end). this is to that an
+    application sent at 23:59 on May 31 still counts for the old season.
     """
-    start, end = season_bounds(application_date)
+    # From June onwards, the season started this year.
+    # From January to May, we're still in the season that started last June.
+    if today.month >= SEASON_START_MONTH:
+        start_year = today.year
+    else:
+        start_year = today.year - 1
+
+    start = datetime(start_year, SEASON_START_MONTH, 1)
+    end = datetime(start_year + 1, SEASON_START_MONTH, 1)
+    return start, end
+
+
+def season_label(today: date) -> str:
+    """Return the season's name, e.g. "2026-27" for any day from June 1, 2026 to May 31, 2027."""
+    start, end = season_bounds(today)
+    # The start year in full, then the last two digits of the end year.
     return f"{start.year}-{str(end.year)[-2:]}"
 
 

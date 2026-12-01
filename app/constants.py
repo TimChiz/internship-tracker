@@ -3,10 +3,8 @@
 STATUS_OPTIONS = ("to_do", "in_progress", "applied", "interviewing", "offer", "rejected")
 #making it a tuple so that it can't be accidentally changed
 
-# Application seasons run from June 1 through May 31. Each pair stores
-# (month, day), with the May 31 end expressed as an inclusive season boundary.
-SEASON_START = (6, 1)
-SEASON_END = (5, 31)
+# Assuming that an application lasts from June 1 through May 31
+SEASON_START_MONTH = 6
 
 # "translation" of status options in code to what we want to show in the front end to the users
 STATUS_LABELS = {
