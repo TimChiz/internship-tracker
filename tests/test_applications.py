@@ -131,14 +131,37 @@ class GroupApplicationsTest(unittest.TestCase):
 
     def test_to_apply_puts_most_urgent_first(self):
         sections = group_applications([
-            make_application(company="NoDeadline"),
+            make_application(company="NoDeadlineNew", created_at=datetime(2026, 11, 5)),
             make_application(company="Overdue", deadline=date(2026, 11, 1)),
             make_application(company="Later", deadline=date(2026, 11, 30)),
-            make_application(company="Rolling", is_rolling=True),
+            make_application(
+                company="RollingNew",
+                is_rolling=True,
+                deadline=date(2026, 11, 10),
+                created_at=datetime(2026, 11, 5),
+            ),
             make_application(company="Soon", deadline=date(2026, 11, 10)),
+            make_application(
+                company="RollingOld",
+                is_rolling=True,
+                deadline=date(2026, 12, 1),
+                created_at=datetime(2026, 11, 1),
+            ),
+            make_application(company="NoDeadlineOld", created_at=datetime(2026, 11, 2)),
         ], TODAY)
 
-        self.assertEqual(row_names(sections[0]), ["Soon", "Later", "Rolling", "NoDeadline", "Overdue"])
+        self.assertEqual(
+            row_names(sections[0]),
+            [
+                "RollingOld",
+                "RollingNew",
+                "Soon",
+                "Later",
+                "Overdue",
+                "NoDeadlineOld",
+                "NoDeadlineNew",
+            ],
+        )
 
     def test_ties_go_oldest_added_first(self):
         sections = group_applications([
