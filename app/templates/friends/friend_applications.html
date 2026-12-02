@@ -1,0 +1,67 @@
+{# Friends' applications on the Friends page (issue #62): what each friend has sent this season, newest first,
+   with an "All friends" chip and one chip per friend to filter. Styled by css/friend_applications.css.
+   To show it, load that CSS file and put {% include "friends/friend_applications.html" %} under the leaderboard.
+
+   It reads the same leaderboard the leaderboard table uses (see friends/leaderboard.html, issue #61): each entry's
+   username, rat_image, is_you and applications (each with company, role and applied_on). Your own entry is skipped.
+
+   Filtering needs no JavaScript: each chip is a link that reloads the page with ?friend=<username>, and the
+   #friend-applications at the end jumps back to this section. Without ?friend, or with an unknown name,
+   it shows all friends. #}
+{% set friends = leaderboard | rejectattr("is_you") | list %}
+{% set friend_names = friends | map(attribute="username") | list %}
+{% set selected = request.args.get("friend") %}
+{% if selected not in friend_names %}{% set selected = none %}{% endif %}
+
+{# Every application of the friends being shown, as (friend, application) pairs, so they can be sorted together #}
+{% set rows = [] %}
+{% for friend in friends if selected is none or friend.username == selected %}
+  {% for application in friend.applications %}
+    {% set _ = rows.append({"friend": friend, "application": application}) %}
+  {% endfor %}
+{% endfor %}
+
+<section class="friend-applications" id="friend-applications" aria-labelledby="friend-applications-title">
+  <h2 id="friend-applications-title" class="friend-applications-title">Friend Applications</h2>
+
+  {% if not friends %}
+  <p class="friend-applications-empty">Add a friend to see what they're applying to.</p>
+  {% else %}
+  <nav class="friend-chips" aria-label="Show applications from">
+    <a class="friend-chip" href="{{ request.path }}#friend-applications"{% if selected is none %} aria-current="true"{% endif %}>All friends</a>
+    {% for friend in friends %}
+    <a class="friend-chip" href="{{ request.path }}?friend={{ friend.username | urlencode }}#friend-applications"{% if friend.username == selected %} aria-current="true"{% endif %}>{{ friend.username }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if rows %}
+  <table class="friend-applications-table">
+    <thead>
+      <tr>
+        <th scope="col">Friend</th>
+        <th scope="col">Application</th>
+        <th scope="col">Applied</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows | sort(attribute="application.applied_on", reverse=true) %}
+      <tr>
+        <td>
+          <div class="friend-applications-friend">
+            <img class="friend-applications-rat" src="{{ url_for('static', filename=row.friend.rat_image) }}" alt="">
+            <span>{{ row.friend.username }}</span>
+          </div>
+        </td>
+        <td class="friend-applications-role">{{ row.application.company }} - {{ row.application.role }}</td>
+        <td class="friend-applications-date">{{ row.application.applied_on.strftime("%b") }} {{ row.application.applied_on.day }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% elif selected %}
+  <p class="friend-applications-empty">{{ selected }} hasn't sent any applications this season yet.</p>
+  {% else %}
+  <p class="friend-applications-empty">Your friends haven't sent any applications this season yet.</p>
+  {% endif %}
+  {% endif %}
+</section>
