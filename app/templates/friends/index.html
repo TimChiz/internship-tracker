@@ -1,0 +1,11 @@
+{# Placeholder so that backend team can test GET /friends - The frontend team replaces this in #60. #}
+{% for message in get_flashed_messages() %}<p>{{ message }}</p>{% endfor %}
+
+<h2>Requests for you</h2>
+<ul>{% for item in incoming %}<li>{{ item.username }}</li>{% endfor %}</ul>
+
+<h2>Requests you sent</h2>
+<ul>{% for item in outgoing %}<li>{{ item.username }}</li>{% endfor %}</ul>
+
+<h2>Friends</h2>
+<ul>{% for friend in friends %}<li>{{ friend.username }}</li>{% endfor %}</ul>

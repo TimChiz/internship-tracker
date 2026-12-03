@@ -101,3 +101,25 @@ def remove_friend(me, friend_id) -> None:
 
     FriendRepository.delete(request)
     db.session.commit()
+
+
+def get_friends_page(me) -> dict:
+    """
+    Gets everything that the friends page shows, as a dict
+
+    Only ids and usernames are passed (passing emails would be too much info)
+    """
+    return {
+        "friends": [
+            {"id": user.id, "username": user.username}
+            for user in FriendRepository.friends_of(me.id)
+        ],
+        "incoming": [
+            {"request_id": request.id, "username": UserRepository.by_id(request.from_user_id).username}
+            for request in FriendRepository.incoming_pending(me.id)
+        ],
+        "outgoing": [
+            {"request_id": request.id, "username": UserRepository.by_id(request.to_user_id).username}
+            for request in FriendRepository.outgoing_pending(me.id)
+        ]
+    }
