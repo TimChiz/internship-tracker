@@ -6,7 +6,7 @@ from app.models import User
 from app.repositories.applications import ApplicationRepository
 from app.repositories.friends import FriendRepository
 from app.repositories.users import UserRepository
-from app.services.deadlines import season_bounds
+from app.services.deadlines import format_date, season_bounds
 from app.services.rats import get_rat
 
 
@@ -28,7 +28,7 @@ def build_leaderboard(me: User, today: date) -> list[dict]:
         sent_by_user[application.user_id].append({
             "company": application.company,
             "role": application.role,
-            "applied_on": application.applied_at.date(),
+            "applied_on": format_date(application.applied_at.date()),
         })
 
     entries = []

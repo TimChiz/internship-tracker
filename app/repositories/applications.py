@@ -57,7 +57,7 @@ class ApplicationRepository:
 
     @staticmethod
     def sent_between(user_ids: list[int], start: datetime, end: datetime) -> list[Application]:
-        """Return the applications these users sent in [start, end), oldest first.
+        """Return the applications these users sent in [start, end), newest first.
 
         The (user_id, applied_at) index in models.py was made for this query.
         """
@@ -70,6 +70,6 @@ class ApplicationRepository:
                     Application.applied_at >= start,
                     Application.applied_at < end,
                 )
-                .order_by(Application.applied_at)
+                .order_by(Application.applied_at.desc())
             )
         )
