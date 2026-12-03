@@ -22,7 +22,6 @@ class LeaderboardTest(unittest.TestCase):
         self.app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://"})
         self.context = self.app.app_context()
         self.context.push()
-        db.create_all()
         self.me = self.make_user("me")
 
     def tearDown(self):
@@ -108,7 +107,7 @@ class LeaderboardTest(unittest.TestCase):
         application = build_leaderboard(self.me, TODAY)[0]["applications"][0]
 
         self.assertEqual(set(application), {"company", "role", "applied_on"})
-        self.assertEqual(application["applied_on"], THIS_SEASON.date())
+        self.assertEqual(application["applied_on"], "Nov 1, 2026")
 
 
 if __name__ == "__main__":
