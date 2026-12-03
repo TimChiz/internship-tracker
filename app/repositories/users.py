@@ -27,6 +27,12 @@ class UserRepository:
         return db.session.scalar(
             db.select(User).where(db.func.lower(User.username) == username.lower())
         )
+    
+    @staticmethod
+    def get_many(user_ids: list[int]) -> list[User]:
+        """Look up several users in one query. Ids that don't exist are skipped."""
+        # .in_(ids) is SQL "WHERE id IN (3, 7, ...)".
+        return list(db.session.scalars(db.select(User).where(User.id.in_(user_ids))))
 
 
 def add_user(user: User) -> None:
