@@ -5,6 +5,7 @@ from app.repositories.friends import FriendRepository
 from app.repositories.users import UserRepository
 from app.services.errors import NotFoundError
 from app.services.auth import normalize_email
+from app.services.rats import get_rat
 
 
 def find_user_by_username_or_email(text) -> User | None:
@@ -103,23 +104,28 @@ def remove_friend(me, friend_id) -> None:
     db.session.commit()
 
 
+def _person(user) -> dict:
+    """What the friends page shows for one person: their username and their rat's picture (never their email)."""
+    return {"username": user.username, "rat_image": get_rat(user.rat).image}
+
+
 def get_friends_page(me) -> dict:
     """
     Gets everything that the friends page shows, as a dict
 
-    Only ids and usernames are passed (passing emails would be too much info)
+    Only ids, usernames and rat pictures are passed (passing emails would be too much info)
     """
     return {
         "friends": [
-            {"id": user.id, "username": user.username}
+            {"id": user.id, **_person(user)}
             for user in FriendRepository.friends_of(me.id)
         ],
         "incoming": [
-            {"request_id": request.id, "username": UserRepository.by_id(request.from_user_id).username}
+            {"request_id": request.id, **_person(UserRepository.by_id(request.from_user_id))}
             for request in FriendRepository.incoming_pending(me.id)
         ],
         "outgoing": [
-            {"request_id": request.id, "username": UserRepository.by_id(request.to_user_id).username}
+            {"request_id": request.id, **_person(UserRepository.by_id(request.to_user_id))}
             for request in FriendRepository.outgoing_pending(me.id)
         ]
     }
