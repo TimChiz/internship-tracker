@@ -1,23 +1,23 @@
 {# The Social tab of the Applications page (issue #57): add a friend, the leaderboard and friends' applications.
-   It follows the v0 mock without the streak, and has no race track. It's on the page next to the You tab, and
-   css/tabs.css shows it while the address ends in #social, so switching tabs never reloads. Styled by css/friends.css. #}
+   The race track stays on the You tab. This tab is on the page next to the You tab, and css/tabs.css shows it
+   while the address ends in #social, so switching tabs never reloads. Styled by css/friends.css.
+   The Friends page (/friends, #60) is one click away: the Add friend title links there, and sending a request
+   lands there too. #}
 <div class="social-tab">
   <h1 class="visually-hidden">Social</h1> {# the toggle in the header already shows which tab is open #}
 
   <div class="band-middle">
     <div class="page-width social-top">
-      {# Friend requests (#60). Sending stays switched off until the friends routes exist (#51): then #60 gives the
-         form its action and removes disabled. The mock's "Sync applications" and "Invite to gang count" are left out. #}
+      {# Sends through the Friends page's route (#51), which shows how it went on /friends #}
       <section class="panel add-friend" aria-labelledby="add-friend-title">
-        <h2 id="add-friend-title" class="social-title">Add friend</h2>
-        <form class="add-friend-form">
+        <h2 id="add-friend-title" class="social-title"><a class="social-title-link" href="{{ url_for('friends.index') }}">Add friend</a></h2> {# opens the Friends page: requests and friends #}
+        <form method="post" action="{{ url_for('friends.add') }}" class="add-friend-form">
           <div class="field">
             <label for="friend-name">Username or email</label>
-            <input id="friend-name" name="friend" class="rr-input" placeholder="e.g. whisker_bix" autocomplete="off">
+            <input id="friend-name" name="identifier" class="rr-input" placeholder="e.g. whisker_bix" autocomplete="off" required maxlength="255">
           </div>
-          <button type="submit" class="rr-btn" disabled>SEND REQUEST</button> {# disabled also stops Enter from sending #}
+          <button type="submit" class="rr-btn">SEND REQUEST</button>
         </form>
-        <p class="muted add-friend-note">Sending requests is coming soon.</p>
       </section>
     </div>
   </div>

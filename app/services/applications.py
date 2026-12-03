@@ -13,6 +13,7 @@ from app.models import Application, User
 from app.repositories.applications import ApplicationRepository
 from app.services.deadlines import format_date, get_deadline_label
 from app.services.errors import NotFoundError
+from app.services.urls import normalize_application_url
 from app.services.tracker import change_application_status
 
 # Same limits as the columns in app/models.py
@@ -30,12 +31,13 @@ def validate_application_form(form: dict) -> tuple[dict, dict]:
     values: the cleaned values, ready to save. Only complete when errors is empty.
     errors: one message per field that has a problem, e.g. {"company": "Add a company."}.
         An empty dict means the form is fine.
+    A URL without a scheme is normalized by adding https://.
     """
     errors = {}
 
     company = form.get("company", "").strip()
     role = form.get("role", "").strip()
-    url = form.get("url", "").strip()
+    url = normalize_application_url(form.get("url", ""))
     status = form.get("status", "to_do")
     raw_deadline = form.get("deadline", "").strip()
     notes = form.get("notes", "").strip()

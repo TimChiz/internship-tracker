@@ -64,6 +64,11 @@
 <button type="button" class="rr-btn" popovertarget="add-popup">+ ADD</button>
 {% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/friends.css') }}"> {# the Social tab #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+{% endblock %}
+
 {# Two tabs on one page. You: this page's title, race track and table, from the layout (super()).
    Social: friends/social_tab.html. css/tabs.css shows one of them, picked by the address. #}
 {% block main %}

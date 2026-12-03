@@ -66,7 +66,11 @@ def create_app(test_config=None):
 
     from .routes.errors import errors
     app.register_blueprint(errors)
+
     from .routes.applications import applications
     app.register_blueprint(applications)
+
+    from .routes.friends import friends as friends_blueprint
+    app.register_blueprint(friends_blueprint)
 
     return app

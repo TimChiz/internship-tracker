@@ -41,15 +41,16 @@ body:not(:has(#social:target)) .social-tab {
   from { opacity: 0; }
 }
 
-/* The open tab's half of the toggle is dark, like the + ADD button */
-body:not(:has(#social:target)) .tab-link-you,
-body:has(#social:target) .tab-link-social {
+/* The open tab's half of the toggle is dark, like the + ADD button. The Friends page (/friends, the page with
+   .friends-card panels) belongs to the social side, so SOCIAL is lit there too. */
+body:not(:has(#social:target, .friends-card)) .tab-link-you,
+body:has(#social:target, .friends-card) .tab-link-social {
   --tab-text: var(--rr-action-text);
   --tab-fill: var(--rr-action);
 }
 
 /* Screen readers hear "(open)" only after the open tab's name */
-body:has(#social:target) .tab-link-you .tab-link-state,
-body:not(:has(#social:target)) .tab-link-social .tab-link-state {
+body:has(#social:target, .friends-card) .tab-link-you .tab-link-state,
+body:not(:has(#social:target, .friends-card)) .tab-link-social .tab-link-state {
   display: none;
 }
