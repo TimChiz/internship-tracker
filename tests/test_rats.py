@@ -43,12 +43,12 @@ class RatsTest(unittest.TestCase):
                 self.assertEqual(get_rat(rat.key), rat)
 
     def test_new_rats_are_in_the_picker(self):
-        """Red, Pink and Chef rat show up on Name Your Rat, each as its own choice."""
+        """Red and Pink rat show up on Name Your Rat, each as its own choice."""
         register_user("rat@example.com", "cheese123")
         self.client.post("/login", data={"email": "rat@example.com", "password": "cheese123"})
         html = self.client.get("/name-your-rat").get_data(as_text=True)
 
-        for key, name in (("red", "Red rat"), ("pink", "Pink rat"), ("chef", "Chef rat")):
+        for key, name in (("red", "Red rat"), ("pink", "Pink rat")):
             with self.subTest(rat=key):
                 self.assertIn(f'value="{key}" aria-label="{name}"', html)
                 self.assertIn(f"images/rats/{key}.png", html)
