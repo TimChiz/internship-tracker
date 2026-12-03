@@ -59,6 +59,26 @@ class ValidateApplicationFormTest(unittest.TestCase):
         self.assertTrue(values["is_rolling"])
         self.assertEqual(values["notes"], "Ask Sam")
 
+    def test_adds_https_to_a_link_without_a_scheme(self):
+        values, errors = validate_application_form({
+            "company": "Stripe",
+            "role": "SWE Intern",
+            "url": "  www.stripe.com/jobs  ",
+        })
+
+        self.assertEqual(errors, {})
+        self.assertEqual(values["url"], "https://www.stripe.com/jobs")
+
+    def test_keeps_existing_http_scheme(self):
+        values, errors = validate_application_form({
+            "company": "Stripe",
+            "role": "SWE Intern",
+            "url": "http://stripe.com/jobs",
+        })
+
+        self.assertEqual(errors, {})
+        self.assertEqual(values["url"], "http://stripe.com/jobs")
+
     def test_optional_fields_can_be_empty(self):
         values, errors = validate_application_form({"company": "Stripe", "role": "SWE Intern"})
 
@@ -238,6 +258,13 @@ class ApplicationsPageTest(unittest.TestCase):
         self.assertIn("Applied · 0", html)
         self.assertIn("Ask Sam", html)
         self.assertNotIn("No applications yet", html)
+
+    def test_adding_a_link_without_a_scheme_saves_it_with_https(self):
+        response = self.add(url="www.stripe.com/jobs")
+
+        self.assertEqual(response.status_code, 302)
+        application = db.session.scalar(db.select(Application))
+        self.assertEqual(application.url, "https://www.stripe.com/jobs")
 
     def test_adding_as_applied_records_when(self):
         self.add(status="applied")

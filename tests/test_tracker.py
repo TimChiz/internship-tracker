@@ -27,6 +27,11 @@ class ParseQuickAddTest(unittest.TestCase):
         self.assertEqual(result, QuickAddResult(url="HTTPS://www.stripe.com/jobs"))
         self.assertEqual((result.company, result.role), ("", ""))
 
+    def test_adds_https_to_bare_domain_links(self):
+        result = parse_quick_add("  www.stripe.com/jobs  ")
+
+        self.assertEqual(result, QuickAddResult(url="https://www.stripe.com/jobs"))
+
     def test_splits_company_and_role_on_supported_dashes(self):
         for separator in ("–", "—", "-"):
             with self.subTest(separator=separator):
