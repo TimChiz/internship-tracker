@@ -8,14 +8,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rat Race — {% block page_title %}{% endblock %}</title>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script> {# in the <head>, so night mode doesn't flash day colors first #}
+  {# Defer the shared URL paste handler until the Add/Edit form markup is parsed. #}
+  <script src="{{ url_for('static', filename='js/application_form.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/header_parts.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app_header.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tabs.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/race_track.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/applications.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/friends.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+  {% block extra_css %}{% endblock %} {# pages that need more styles, like the Friends page, add their CSS here #}
 </head>
 <body>
   {% include "components/app_header.html" %} {# routes pass header and play_race through render_page #}

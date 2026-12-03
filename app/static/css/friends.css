@@ -37,14 +37,15 @@
   flex: 1 1 260px;
 }
 
-.add-friend-form .rr-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* The Add friend title is a link to the Friends page: it looks like the other titles until pointed at */
+.social-title-link {
+  color: inherit;
+  text-decoration: none;
 }
 
-.add-friend-note {
-  margin: 12px 0 0;
-  font-size: 14px;
+.social-title-link:hover {
+  color: inherit;
+  text-decoration: underline;
 }
 
 /* The lower band: the leaderboard, then friends' applications */
