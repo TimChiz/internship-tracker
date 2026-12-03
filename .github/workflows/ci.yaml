@@ -17,7 +17,7 @@ jobs: # 3. One or more jobs to execute
       - name: Set up python
         uses: actions/setup-python@v4 # Pre-built action to install Python
         with:
-          python-version: '3.16'
+          python-version: '3.12'
 
       - name: Install dependencies and test
         run: | # Multi-line shell commands
