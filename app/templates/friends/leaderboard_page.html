@@ -1,0 +1,13 @@
+{# Placeholder page so the backend can test GET /leaderboard (issue #53).
+   The frontend team puts the leaderboard and friends' applications on the Social tab (#61, #62). #}
+{% include "friends/leaderboard.html" %}
+
+<h2>Friends' applications</h2>
+<ul>
+  {# every friend's applications; my own row is skipped #}
+  {% for entry in leaderboard if not entry.is_you %}
+  {% for application in entry.applications %}
+  <li>{{ entry.username }}: {{ application.company }} - {{ application.role }}</li>
+  {% endfor %}
+  {% endfor %}
+</ul>

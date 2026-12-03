@@ -73,4 +73,7 @@ def create_app(test_config=None):
     from .routes.friends import friends as friends_blueprint
     app.register_blueprint(friends_blueprint)
 
+    from .routes.leaderboard import leaderboard
+    app.register_blueprint(leaderboard)
+
     return app
