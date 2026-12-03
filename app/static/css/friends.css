@@ -37,7 +37,7 @@
   flex: 1 1 260px;
 }
 
-/* The Add friend title is a link to the Friends page: it looks like the other titles until pointed at */
+/* The Manage Friends title is a link to the Friends page: it looks like the other titles until pointed at */
 .social-title-link {
   color: inherit;
   text-decoration: none;

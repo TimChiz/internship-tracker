@@ -1,7 +1,7 @@
 {# The Social tab of the Applications page (issue #57): add a friend, the leaderboard and friends' applications.
    The race track stays on the You tab. This tab is on the page next to the You tab, and css/tabs.css shows it
    while the address ends in #social, so switching tabs never reloads. Styled by css/friends.css.
-   The Friends page (/friends, #60) is one click away: the Add friend title links there, and sending a request
+   The Friends page (/friends, #60) is one click away: the Manage Friends title links there, and sending a request
    lands there too. #}
 <div class="social-tab">
   <h1 class="visually-hidden">Social</h1> {# the toggle in the header already shows which tab is open #}
@@ -10,7 +10,7 @@
     <div class="page-width social-top">
       {# Sends through the Friends page's route (#51), which shows how it went on /friends #}
       <section class="panel add-friend" aria-labelledby="add-friend-title">
-        <h2 id="add-friend-title" class="social-title"><a class="social-title-link" href="{{ url_for('friends.index') }}">Add friend</a></h2> {# opens the Friends page: requests and friends #}
+        <h2 id="add-friend-title" class="social-title"><a class="social-title-link" href="{{ url_for('friends.index') }}">Manage Friends</a></h2> {# opens the Friends page: requests and friends #}
         <form method="post" action="{{ url_for('friends.add') }}" class="add-friend-form">
           <div class="field">
             <label for="friend-name">Username or email</label>
