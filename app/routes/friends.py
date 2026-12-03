@@ -4,6 +4,7 @@ from flask_login import current_user
 from app.clock import app_now
 from app.routes.auth import username_required
 from app.services.errors import NotFoundError
+from app.services.header import get_header_data
 from app.services.friends import (
     accept_request,
     cancel_or_decline_request,
@@ -22,6 +23,8 @@ def index():
     page = get_friends_page(current_user)
     return render_template(
         "friends/index.html",
+        header=get_header_data(current_user),  # the same header as the Applications page
+        play_race=False,  # the racing rat only plays on the Applications page, right after an application is sent
         friends=page["friends"],
         incoming=page["incoming"],
         outgoing=page["outgoing"],
