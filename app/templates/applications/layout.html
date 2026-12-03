@@ -7,6 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rat Race — {% block page_title %}{% endblock %}</title>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script> {# in the <head>, so night mode doesn't flash day colors first #}
+  {# Defer the shared URL paste handler until the Add/Edit form markup is parsed. #}
+  <script src="{{ url_for('static', filename='js/application_form.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/header_parts.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app_header.css') }}">

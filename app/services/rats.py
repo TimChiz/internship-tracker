@@ -21,9 +21,12 @@ class Rat:
     image: str
 
 
-RATS = (  # in the order the page flips through them; the finished app will have 8
+RATS = (  # all 8 rats, in the order the page flips through them
     Rat("classic", "Classic rat", "images/rats/classic.png"),
     Rat("tough", "Tough rat", "images/rats/tough.png"),  # placeholder art until the real rats are drawn
+    Rat("adventurer", "Adventurer rat", "images/rats/adventurer.png"),
+    Rat("jazz", "Jazz rat", "images/rats/jazz.png"),
+    Rat("cowboy", "Cowboy rat", "images/rats/cowboy.png"),
     Rat("red", "Red rat", "images/rats/red.png"),
     Rat("pink", "Pink rat", "images/rats/pink.png"),
     Rat("chef", "Chef rat", "images/rats/chef.png"),
