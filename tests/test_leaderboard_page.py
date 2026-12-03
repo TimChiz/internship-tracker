@@ -22,7 +22,6 @@ class LeaderboardPageTest(unittest.TestCase):
 
         self.context = self.app.app_context()
         self.context.push()
-        db.create_all()
         self.client = self.app.test_client()
 
         self.user = register_user("rat@example.com", "cheese123")
@@ -61,6 +60,16 @@ class LeaderboardPageTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("rat_one", html)
         self.assertIn("rat_two", html)
+
+    def test_page_hides_a_stranger(self):
+        stranger = register_user("stranger@example.com", "cheese123")
+        claim_username(stranger, "rat_three")
+        self.make_friends()
+        self.log_in()
+
+        html = self.client.get("/leaderboard").get_data(as_text=True)
+
+        self.assertNotIn("rat_three", html)
 
     def test_friends_application_company_shows(self):
         self.make_friends()
