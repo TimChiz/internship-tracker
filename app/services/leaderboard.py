@@ -14,7 +14,7 @@ def build_leaderboard(me: User, today: date) -> list[dict]:
     """Return me and my accepted friends, ranked by cheese (applications sent this season).
 
     Each entry has rank, username, rat_image, cheese, is_you and applications
-    (each with company, role and applied_on). friends/leaderboard.html and
+    (each with company, role, applied_on and applied_at). friends/leaderboard.html and
     friends/friend_applications.html read these keys.
     """
     start, end = season_bounds(today)
@@ -28,7 +28,8 @@ def build_leaderboard(me: User, today: date) -> list[dict]:
         sent_by_user[application.user_id].append({
             "company": application.company,
             "role": application.role,
-            "applied_on": format_date(application.applied_at.date()),
+            "applied_on": format_date(application.applied_at.date()),  # text, e.g. "Nov 1, 2026"
+            "applied_at": application.applied_at,  # the real date and time, to sort by
         })
 
     entries = []

@@ -101,13 +101,14 @@ class LeaderboardTest(unittest.TestCase):
         self.assertEqual([entry["username"] for entry in board], ["me"])
         self.assertEqual(board[0]["cheese"], 0)
 
-    def test_each_application_has_exactly_company_role_applied_on(self):
+    def test_each_application_has_exactly_company_role_and_both_dates(self):
         self.send(self.me, 1)
 
         application = build_leaderboard(self.me, TODAY)[0]["applications"][0]
 
-        self.assertEqual(set(application), {"company", "role", "applied_on"})
+        self.assertEqual(set(application), {"company", "role", "applied_on", "applied_at"})
         self.assertEqual(application["applied_on"], "Nov 1, 2026")
+        self.assertEqual(application["applied_at"], THIS_SEASON)
 
 
 if __name__ == "__main__":
