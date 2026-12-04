@@ -7,7 +7,9 @@
 
    Filtering needs no JavaScript: each chip is a link that reloads the page with ?friend=<username>, and the
    #friend-applications at the end jumps back to this section. Without ?friend, or with an unknown name,
-   it shows all friends. #}
+   it shows all friends. A page can set chips_anchor before including this, to jump somewhere else instead:
+   the Social tab sets it to "social", so its chips keep the Social tab open. #}
+{% set chips_anchor = chips_anchor | default("friend-applications") %}
 {% set friends = leaderboard | rejectattr("is_you") | list %}
 {% set friend_names = friends | map(attribute="username") | list %}
 {% set selected = request.args.get("friend") %}
@@ -28,9 +30,9 @@
   <p class="friend-applications-empty">Add a friend to see what they're applying to.</p>
   {% else %}
   <nav class="friend-chips" aria-label="Show applications from">
-    <a class="friend-chip" href="{{ request.path }}#friend-applications"{% if selected is none %} aria-current="true"{% endif %}>All friends</a>
+    <a class="friend-chip" href="{{ request.path }}#{{ chips_anchor }}"{% if selected is none %} aria-current="true"{% endif %}>All friends</a>
     {% for friend in friends %}
-    <a class="friend-chip" href="{{ request.path }}?friend={{ friend.username | urlencode }}#friend-applications"{% if friend.username == selected %} aria-current="true"{% endif %}>{{ friend.username }}</a>
+    <a class="friend-chip" href="{{ request.path }}?friend={{ friend.username | urlencode }}#{{ chips_anchor }}"{% if friend.username == selected %} aria-current="true"{% endif %}>{{ friend.username }}</a>
     {% endfor %}
   </nav>
 

@@ -24,19 +24,12 @@
 
   <div class="band-lower">
     <div class="page-width social-sections">
-      {% if leaderboard %}
-      {% include "friends/leaderboard.html" %} {# #61: shows once the route passes leaderboard and season_label (#52, #53) #}
-      {% else %}
-      <section aria-labelledby="leaderboard-title">
-        <h2 id="leaderboard-title" class="social-title">Leaderboard</h2>
-        <p class="panel social-empty">Add a friend to see who's sent the most applications.</p>
-      </section>
-      {% endif %}
+      {# The same leaderboard (#61) and friends' applications (#62) as the Friends page. The Applications route
+         passes leaderboard and season_label, built by build_leaderboard (#52). #}
+      {% include "friends/leaderboard.html" %}
 
-      <section aria-labelledby="friend-apps-title"> {# #62 fills this in #}
-        <h2 id="friend-apps-title" class="social-title">Friend Applications</h2>
-        <p class="panel social-empty">When your friends send applications, they'll show up here.</p>
-      </section>
+      {% set chips_anchor = "social" %} {# the friend chips reload the page on this tab, not the You tab #}
+      {% include "friends/friend_applications.html" %}
     </div>
   </div>
 </div>
