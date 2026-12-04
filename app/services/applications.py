@@ -183,13 +183,13 @@ def build_row(application: Application, today: date) -> dict:
 
 
 def _to_apply_sort_key(application: Application, today: date) -> tuple:
-    """Rolling first, then dated applications, with no-deadline rows last."""
+    """Rolling first, then upcoming deadlines, no deadline, and overdue last."""
     if application.is_rolling:
         return (0, date.min, application.created_at)
     if application.deadline is None:
-        return (3, date.max, application.created_at)
+        return (2, date.max, application.created_at)
     if application.deadline < today:
-        return (2, application.deadline, application.created_at)
+        return (3, application.deadline, application.created_at)
     return (1, application.deadline, application.created_at)
 
 

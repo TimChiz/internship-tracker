@@ -157,9 +157,9 @@ class GroupApplicationsTest(unittest.TestCase):
                 "RollingNew",
                 "Soon",
                 "Later",
-                "Overdue",
                 "NoDeadlineOld",
                 "NoDeadlineNew",
+                "Overdue",
             ],
         )
 
