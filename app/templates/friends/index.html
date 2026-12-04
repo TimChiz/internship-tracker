@@ -1,0 +1,116 @@
+{# The Friends page (issue #60): add a friend by username or email, answer the requests sent to you, cancel the
+   ones you sent, and unfriend people. It uses the routes from #51 (app/routes/friends.py) and the shared layout,
+   so it has the same header as the Applications page. Styled by css/friends_page.css. No JavaScript:
+   every button is a small form that posts to its route, which redirects back here.
+
+   It needs from the route: friends, incoming and outgoing (from get_friends_page), and header for the layout.
+   Each person has username and rat_image; requests also have request_id, and friends have id.
+   Once the route also passes leaderboard and season_label (#52, #53), the leaderboard (#61) shows here too. #}
+{% extends "applications/layout.html" %}
+
+{# One person: their rat and their name #}
+{% macro person(entry) %}
+<span class="friend-person">
+  <img class="friend-rat" src="{{ url_for('static', filename=entry.rat_image) }}" alt="">
+  <span class="friend-name">{{ entry.username }}</span>
+</span>
+{% endmacro %}
+
+{% block page_title %}Friends{% endblock %}
+{% block heading %}Friends{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/friends_page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+{% endblock %}
+
+{% block content %}
+{# What happened after the last action, e.g. "Request sent to litong." or "No rat with that username or email exists." #}
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}
+<p class="panel friends-message" role="status">{{ message }}</p>
+{% endfor %}
+{% endwith %}
+
+<div class="friends-grid">
+  <section class="panel friends-card" aria-labelledby="add-friend-title">
+    <h2 id="add-friend-title" class="friends-card-title">Add friend</h2>
+    <form method="post" action="{{ url_for('friends.add') }}" class="add-friend-form">
+      <div class="field">
+        <label for="identifier">Username or email</label>
+        <input id="identifier" name="identifier" class="rr-input" required maxlength="255"
+               placeholder="e.g. whisker_bix" autocomplete="off">
+      </div>
+      <button type="submit" class="rr-btn">SEND REQUEST</button>
+    </form>
+  </section>
+
+  <section class="panel friends-card" aria-labelledby="requests-title">
+    <h2 id="requests-title" class="friends-card-title">Requests</h2>
+
+    <h3 class="friends-list-title">For you</h3>
+    {% if incoming %}
+    <ul class="friends-list">
+      {% for friend_request in incoming %}
+      <li class="friends-row">
+        {{ person(friend_request) }}
+        <span class="friends-actions">
+          <form method="post" action="{{ url_for('friends.accept', request_id=friend_request.request_id) }}">
+            <button type="submit" class="rr-btn friends-small-btn" aria-label="Accept {{ friend_request.username }}'s request">ACCEPT</button>
+          </form>
+          <form method="post" action="{{ url_for('friends.cancel_or_decline', request_id=friend_request.request_id) }}">
+            <button type="submit" class="link-btn" aria-label="Decline {{ friend_request.username }}'s request">Decline</button>
+          </form>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted friends-empty">No requests right now.</p>
+    {% endif %}
+
+    <h3 class="friends-list-title">Sent by you</h3>
+    {% if outgoing %}
+    <ul class="friends-list">
+      {% for friend_request in outgoing %}
+      <li class="friends-row">
+        {{ person(friend_request) }}
+        <span class="friends-actions">
+          <span class="muted">Waiting</span>
+          <form method="post" action="{{ url_for('friends.cancel_or_decline', request_id=friend_request.request_id) }}">
+            <button type="submit" class="link-btn" aria-label="Cancel your request to {{ friend_request.username }}">Cancel</button>
+          </form>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted friends-empty">You haven't sent any requests.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel friends-card friends-list-card" aria-labelledby="your-friends-title">
+  <h2 id="your-friends-title" class="friends-card-title">Your friends{% if friends %} · {{ friends|length }}{% endif %}</h2>
+  {% if friends %}
+  <ul class="friends-list">
+    {% for friend in friends %}
+    <li class="friends-row">
+      {{ person(friend) }}
+      <form method="post" action="{{ url_for('friends.remove', user_id=friend.id) }}">
+        <button type="submit" class="link-btn danger-link" aria-label="Unfriend {{ friend.username }}">Unfriend</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted friends-empty">No friends yet. Add one above to start racing!</p>
+  {% endif %}
+</section>
+
+{% if leaderboard is defined %}
+<div class="friends-leaderboard">
+  {% include "friends/leaderboard.html" %} {# #61: shows once the route passes leaderboard and season_label (#52, #53) #}
+</div>
+{% endif %}
+{% endblock %}

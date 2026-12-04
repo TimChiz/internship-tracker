@@ -11,9 +11,14 @@ from app.constants import STATUS_OPTIONS, TO_APPLY_STATUSES
 from app.models import Application
 from app.repositories.applications import ApplicationRepository
 from app.services.errors import NotFoundError
+from app.services.urls import normalize_application_url
 
 
 _QUICK_ADD_URL = re.compile(r"https?://\S+", re.IGNORECASE)
+_QUICK_ADD_BARE_URL = re.compile(
+    r"(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?",
+    re.IGNORECASE,
+)
 _QUICK_ADD_SEPARATOR = re.compile(r"\s+[-–—]\s+")
 
 
@@ -32,13 +37,19 @@ class StatusApplication(Protocol):
 
 
 def parse_quick_add(value: str) -> QuickAddResult:
-    """Parse a URL or company/role text without fetching external pages."""
+    """Parse a URL or company/role text without fetching external pages.
+
+    Bare-domain URLs are returned with https:// added; URLs with a scheme are
+    kept as entered.
+    """
     text = value.strip()
     if not text:
         raise ValueError("Type a company and role, or paste a link.")
 
     if _QUICK_ADD_URL.fullmatch(text):
         return QuickAddResult(url=text)
+    if _QUICK_ADD_BARE_URL.fullmatch(text):
+        return QuickAddResult(url=normalize_application_url(text))
 
     parts = _QUICK_ADD_SEPARATOR.split(text, maxsplit=1)
     company = parts[0].strip()

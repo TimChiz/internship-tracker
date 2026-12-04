@@ -54,3 +54,22 @@ class ApplicationRepository:
             )
         )
         return count or 0
+
+    @staticmethod
+    def sent_between(user_ids: list[int], start: datetime, end: datetime) -> list[Application]:
+        """Return the applications these users sent in [start, end), newest first.
+
+        The (user_id, applied_at) index in models.py was made for this query.
+        """
+        return list(
+            db.session.scalars(
+                db.select(Application)
+                .where(
+                    Application.user_id.in_(user_ids),
+                    # Half-open, like count_sent_between: start <= applied_at < end.
+                    Application.applied_at >= start,
+                    Application.applied_at < end,
+                )
+                .order_by(Application.applied_at.desc())
+            )
+        )

@@ -1,0 +1,128 @@
+/* Styles for the Friends page (templates/friends/index.html). Colors and fonts come from tokens.css;
+   panels, inputs, buttons and text links come from applications.css. */
+
+/* The message after an action, e.g. "Request sent to litong." */
+.friends-message {
+  margin: 0 0 24px;
+  padding: 14px 20px;
+  font-weight: 500;
+}
+
+/* Add friend and Requests side by side, stacking on narrow screens */
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.friends-card {
+  padding: 20px 24px 24px;
+}
+
+.friends-list-card,
+.friends-leaderboard {
+  margin-top: 32px;
+}
+
+.friends-card-title {
+  width: fit-content;
+  margin: 0 0 16px;
+  padding-bottom: 6px;
+  font-family: var(--rr-font-title);
+  font-size: 32px; /* Pixelbasel stays crisp at multiples of 16px */
+  font-weight: 400;
+  line-height: 1;
+  border-bottom: 3px solid var(--rr-ink);
+}
+
+/* Add friend: the box and SEND REQUEST */
+
+.add-friend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.add-friend-form .field {
+  width: 100%;
+}
+
+/* The lists of requests and friends */
+
+.friends-list-title {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rr-ink-2);
+}
+
+.friends-list-title:first-of-type {
+  margin-top: 0;
+}
+
+.friends-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friends-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rr-band-middle);
+}
+
+.friends-row:last-child {
+  border-bottom: 0;
+}
+
+.friends-row form {
+  margin: 0;
+}
+
+.friend-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.friend-rat {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain; /* rats differ in shape, so each fits inside the same square */
+}
+
+.friend-name {
+  font-weight: 700;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.friends-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+
+/* A smaller version of the main button, for ACCEPT inside a list */
+.friends-small-btn {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.friends-empty {
+  margin: 0;
+  padding: 4px 0 8px;
+}
