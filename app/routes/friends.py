@@ -4,7 +4,9 @@ from flask_login import current_user
 from app.clock import app_now
 from app.routes.auth import username_required
 from app.services.errors import NotFoundError
+from app.services.deadlines import season_label
 from app.services.header import get_header_data
+from app.services.leaderboard import build_leaderboard
 from app.services.friends import (
     accept_request,
     cancel_or_decline_request,
@@ -19,8 +21,9 @@ friends = Blueprint("friends", __name__)
 @friends.route("/friends")
 @username_required
 def index():
-    """Show my friends, the requests sent to me, and the requests I sent."""
+    """Show my friends, the requests sent to me, the requests I sent, the leaderboard and my friends' applications."""
     page = get_friends_page(current_user)
+    today = app_now().date()  # the season (and so the leaderboard) depends on today's date
     return render_template(
         "friends/index.html",
         header=get_header_data(current_user),  # the same header as the Applications page
@@ -28,6 +31,8 @@ def index():
         friends=page["friends"],
         incoming=page["incoming"],
         outgoing=page["outgoing"],
+        leaderboard=build_leaderboard(current_user, today),  # also feeds the friends' applications list
+        season_label=season_label(today),
     )
 
 

@@ -1,16 +1,17 @@
-"""Tests for what the Friends page shows (issue #60): the shared header, Add friend, the request lists,
-the friends list, each person's rat, the buttons' routes and the empty states.
+"""Tests for what the Friends page shows: the shared header, Add friend, the request lists, the friends list,
+each person's rat, the buttons' routes and the empty states (issue #60), and the leaderboard (#61) and
+friends' applications (#62) built from real data.
 
-The routes themselves (sending, accepting, declining, removing) are tested in test_friends_page.py.
+The routes themselves (sending, accepting, declining, removing) are tested in test_friends_page.py,
+and the leaderboard's ranking rules in test_leaderboard.py.
 """
 
 import unittest
 
-from flask import render_template
-
 from app import create_app, db
-from app.models import FriendRequest, User
-from app.services.header import get_header_data
+from app.clock import app_now
+from app.models import Application, FriendRequest, User
+from app.services.deadlines import season_label
 from app.services.rats import choose_rat, get_rat
 
 
@@ -110,22 +111,73 @@ class FriendsPageLayoutTest(unittest.TestCase):
         self.assertIn("You haven't sent any requests.", html)
         self.assertIn("No friends yet.", html)
 
-    def test_no_leaderboard_until_the_route_sends_one(self):
+    # --- the leaderboard (#61) and friends' applications (#62), with real data from build_leaderboard ---
+
+    def send(self, user, company, role):
+        """Save an application this user sent just now, so it counts in this season."""
+        db.session.add(Application(user_id=user.id, company=company, role=role,
+                                   status="applied", applied_at=app_now()))
+        db.session.commit()
+
+    def section(self, html, section_id):
+        """The HTML of one section of the page, from its title to the end of the page."""
+        return html.split(f'id="{section_id}"', 1)[1]
+
+    def test_leaderboard_ranks_you_and_your_friends_this_season(self):
+        self.add_request(self.klara, self.litong, "accepted")
+        self.send(self.litong, "Stripe", "SWE Intern")
+        self.send(self.litong, "Google", "STEP Intern")
+        self.send(self.klara, "Notion", "Product Intern")
+
+        html = self.page_as(self.klara)
+        board = self.section(html, "leaderboard-title")
+
+        self.assertIn(f"Season {season_label(app_now().date())}", html)
+        self.assertLess(board.index("litong"), board.index("klara"))  # 2 cheese before 1
+        self.assertIn('class="leaderboard-you">YOU</span>', board)
+
+    def test_friends_applications_show_what_friends_sent_but_not_yours(self):
+        self.add_request(self.klara, self.litong, "accepted")
+        self.send(self.litong, "Stripe", "SWE Intern")
+        self.send(self.klara, "Secret Co", "My Own Application")
+
+        apps = self.section(self.page_as(self.klara), "friend-applications")
+
+        self.assertIn("Stripe - SWE Intern", apps)
+        self.assertNotIn("Secret Co", apps)
+
+    def test_strangers_and_pending_requests_are_left_out(self):
+        self.add_request(self.klara, self.ahmed)  # pending, not friends yet
+        self.send(self.ahmed, "Meta", "Data Intern")
+        self.send(self.noku, "Airbnb", "SWE Intern")  # a stranger
+
+        html = self.page_as(self.klara)
+        board = self.section(html, "leaderboard-title")
+
+        self.assertNotIn("Meta - Data Intern", html)
+        self.assertNotIn("Airbnb", html)
+        self.assertNotIn("noku", board)
+
+    def test_a_chip_shows_one_friends_applications(self):
+        self.add_request(self.klara, self.litong, "accepted")
+        self.add_request(self.ahmed, self.klara, "accepted")
+        self.send(self.litong, "Stripe", "SWE Intern")
+        self.send(self.ahmed, "Meta", "Data Intern")
+
+        with self.client.session_transaction() as session:
+            session["_user_id"] = str(self.klara.id)
+        apps = self.section(self.client.get("/friends?friend=ahmed").get_data(as_text=True), "friend-applications")
+
+        self.assertIn("Meta - Data Intern", apps)
+        self.assertNotIn("Stripe", apps)
+        self.assertIn('/friends?friend=ahmed#friend-applications" aria-current="true"', apps)
+
+    def test_no_friends_shows_just_you_and_nudges_you_to_add_one(self):
         html = self.page_as(self.klara)
 
-        self.assertNotIn('class="leaderboard"', html)
-
-    def test_leaderboard_shows_once_the_route_sends_one(self):
-        """When #52/#53 pass leaderboard and season_label, the leaderboard (#61) appears with no template change."""
-        entry = {"rank": 1, "username": "klara", "rat_image": "images/rats/classic.png",
-                 "cheese": 0, "is_you": True, "applications": []}
-        with self.app.test_request_context("/friends"):
-            html = render_template("friends/index.html", header=get_header_data(self.klara), play_race=False,
-                                   friends=[], incoming=[], outgoing=[],
-                                   leaderboard=[entry], season_label="2026-27")
-
         self.assertIn('class="leaderboard"', html)
-        self.assertIn("Season 2026-27", html)
+        self.assertIn("Add a friend to see who has the most cheese!", html)
+        self.assertIn("Add a friend to see what they're applying to.", html)
 
 
 if __name__ == "__main__":
