@@ -1,6 +1,6 @@
 # Rat Race 🐀
 
-**Rat Race is an internship application tracker for undergraduate students.** It keeps every application in one place, sorts them so you always know what to do next, and turns the internship hunt into a friendly race: each student is a rat, and sending applications makes it run.
+**Rat Race is an internship application tracker for undergraduate students.** It keeps every application in one place, sorts them so you always know what to do next, sends/accepts/cancels friend requests with other users, and compares your application stats with your friends' stats on a leaderboard.
 
 Built for CS162 at Minerva University by [@TimChiz](https://github.com/TimChiz), [@klarakonkel](https://github.com/klarakonkel), [@NokuChimbetete](https://github.com/NokuChimbetete), [@AhmedUsmanKhan](https://github.com/AhmedUsmanKhan) and [@litwu1](https://github.com/litwu1).
 
@@ -91,7 +91,7 @@ No API keys or accounts with other services are needed.
 | Pages | Jinja templates, HTML and CSS. JavaScript is used only for day/night mode and the show-password buttons |
 | Tests | Python's `unittest` |
 
-The code is split into layers, and each layer only talks to the one below it:
+The project uses layered architecture:
 
 ```
 app/routes/        Reads the request, calls a service, then shows a page or redirects
