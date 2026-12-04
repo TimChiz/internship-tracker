@@ -1,0 +1,56 @@
+/*
+ * The You and Social tabs of the Applications page (issue #57), switched by the toggle in the header.
+ * No JavaScript, and no page reload. How it works:
+ *
+ * 1. Both tabs are on the page all the time (templates/applications/index.html).
+ * 2. The toggle's halves are plain links to /applications#you and /applications#social.
+ * 3. Following a link that only changes the part after the # never reloads a page. The browser just moves its
+ *    :target to the element with that id: the empty #you or #social marker at the top of the page.
+ * 4. The rules below show the Social tab while #social is the target, and the You tab the rest of the time,
+ *    so a plain /applications (like after saving a form) opens on You.
+ *
+ * Because the tab lives in the address, it survives a refresh, and Back returns to the last tab. Anything that
+ * should land on the Social tab, like sending a friend request, can redirect to /applications#social.
+ * On other pages (edit, delete) the same links open the Applications page on that tab.
+ * Colors come from tokens.css. The toggle's look is in app_header.css.
+ */
+
+/* The markers #you and #social point at: empty, and at the very top of the page, so the browser scrolls up to
+   show the new tab from its start. The tabs themselves can't be the targets: the browser would scroll past the
+   header to reach them. */
+.tab-marker {
+  position: absolute;
+  top: 0;
+}
+
+/* Which tab shows: Social while the address ends in #social, You the rest of the time */
+body:has(#social:target) .you-tab,
+body:not(:has(#social:target)) .social-tab {
+  display: none;
+}
+
+/* A quick fade-in when switching. A plain page load has no #, so saving a form doesn't fade the table. */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#you:target) .you-tab,
+  body:has(#social:target) .social-tab {
+    animation: tab-in 160ms ease-out;
+  }
+}
+
+@keyframes tab-in {
+  from { opacity: 0; }
+}
+
+/* The open tab's half of the toggle is dark, like the + ADD button. The Friends page (/friends, the page with
+   .friends-card panels) belongs to the social side, so SOCIAL is lit there too. */
+body:not(:has(#social:target, .friends-card)) .tab-link-you,
+body:has(#social:target, .friends-card) .tab-link-social {
+  --tab-text: var(--rr-action-text);
+  --tab-fill: var(--rr-action);
+}
+
+/* Screen readers hear "(open)" only after the open tab's name */
+body:has(#social:target, .friends-card) .tab-link-you .tab-link-state,
+body:not(:has(#social:target, .friends-card)) .tab-link-social .tab-link-state {
+  display: none;
+}

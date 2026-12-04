@@ -179,6 +179,39 @@ class FriendsPageLayoutTest(unittest.TestCase):
         self.assertIn("Add a friend to see who has the most cheese!", html)
         self.assertIn("Add a friend to see what they're applying to.", html)
 
+    # --- the Social tab on the Applications page shows the same leaderboard and friends' applications ---
+
+    def social_tab_as(self, user, query=""):
+        """The Social tab's HTML on /applications, as this user sees it."""
+        with self.client.session_transaction() as session:
+            session["_user_id"] = str(user.id)
+        response = self.client.get(f"/applications{query}")
+        self.assertEqual(response.status_code, 200)
+        return response.get_data(as_text=True).split('class="social-tab"', 1)[1]
+
+    def test_social_tab_shows_the_real_leaderboard_and_friends_applications(self):
+        self.add_request(self.klara, self.litong, "accepted")
+        self.send(self.litong, "Stripe", "SWE Intern")
+
+        tab = self.social_tab_as(self.klara)
+
+        self.assertIn(f"Season {season_label(app_now().date())}", tab)
+        self.assertIn('class="leaderboard-you">YOU</span>', tab)
+        self.assertIn("Stripe - SWE Intern", self.section(tab, "friend-applications"))
+
+    def test_social_tab_chips_stay_on_the_social_tab(self):
+        self.add_request(self.klara, self.litong, "accepted")
+        self.add_request(self.ahmed, self.klara, "accepted")
+        self.send(self.litong, "Stripe", "SWE Intern")
+        self.send(self.ahmed, "Meta", "Data Intern")
+
+        apps = self.section(self.social_tab_as(self.klara, "?friend=ahmed"), "friend-applications")
+
+        self.assertIn("Meta - Data Intern", apps)
+        self.assertNotIn("Stripe", apps)
+        self.assertIn('href="/applications?friend=ahmed#social" aria-current="true"', apps)
+        self.assertNotIn("#friend-applications", apps)
+
 
 if __name__ == "__main__":
     unittest.main()

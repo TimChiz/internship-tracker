@@ -35,6 +35,41 @@
   font-size: 64px; /* names over 10 characters */
 }
 
+/* The You/Social toggle: two halves of one box. tabs.css darkens the open tab's half. */
+
+.tab-toggle {
+  display: flex;
+  border: 3px solid var(--rr-ink);
+  box-shadow: 4px 4px 0 var(--rr-ink); /* a hard shadow, like the buttons */
+}
+
+.tab-link {
+  --tab-text: var(--rr-ink); /* a closed tab: dark on cream */
+  --tab-fill: var(--rr-panel);
+  padding: 10px 18px;
+  font-family: var(--rr-font-button); /* Chava: capitals only, like every button */
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--tab-text);
+  background: var(--tab-fill);
+  text-decoration: none;
+}
+
+.tab-link + .tab-link {
+  border-left: 3px solid var(--rr-ink); /* the line between the halves */
+}
+
+.tab-link:hover {
+  color: var(--tab-text); /* keeps the tab's own color instead of the usual link hover */
+  text-decoration: underline;
+}
+
+.tab-link:focus-visible {
+  outline: 3px solid var(--rr-ink);
+  outline-offset: 3px;
+}
+
 /* Log out: the underlined text button from applications.css, sitting between the rat and the switch */
 
 .app-header-logout {
@@ -47,10 +82,18 @@
   outline-offset: 3px;
 }
 
-/* The user's rat, with the number of applications they've sent beside it */
+/* The right-hand column: the user's rat with the number of applications they've sent beside it, and the
+   You/Social toggle under them. Stacking them keeps the row narrow, so the name keeps its full width. */
+
+.app-header-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
 
 .app-header-rat {
-  flex: none;
   display: flex;
   align-items: flex-start; /* the count sits level with the rat's head */
   gap: 8px;
@@ -58,7 +101,7 @@
 
 .app-header-rat-image {
   display: block;
-  height: 96px;
+  height: 64px;
   width: auto;
 }
 
@@ -95,15 +138,23 @@
 /* Narrower windows: everything steps down a size, staying on multiples of 16px */
 
 @media (max-width: 900px) {
+  .app-header-row { gap: 16px; }
   .app-header-name { font-size: 64px; }
   .app-header-name.is-long { font-size: 48px; }
-  .app-header-rat-image { height: 64px; }
+  .app-header-rat-image { height: 48px; }
   .app-header-count { font-size: 32px; }
+  .tab-link { padding: 8px 12px; font-size: 14px; }
+  .app-header-side { gap: 8px; }
 }
 
+/* Phones: the rat, count and toggle get their own row at the bottom of the header */
+
 @media (max-width: 600px) {
-  .app-header-row { gap: 12px; }
-  .app-header-name { font-size: 48px; }
+  .app-header-row { gap: 12px; flex-wrap: wrap; }
+  .app-header-name { flex-basis: 0; font-size: 48px; } /* shrinks instead of pushing the switch onto the next row */
   .app-header-name.is-long { font-size: 32px; }
-  .app-header-rat-image { height: 48px; }
+  .app-header-side { order: 1; flex: 0 0 100%; align-items: stretch; }
+  .app-header-rat { justify-content: center; }
+  .tab-toggle { box-sizing: border-box; }
+  .tab-link { flex: 1; text-align: center; }
 }

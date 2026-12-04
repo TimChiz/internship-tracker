@@ -16,9 +16,11 @@ from app.services.applications import (
     update_application,
     validate_application_form,
 )
+from app.services.deadlines import season_label
 from app.services.errors import NotFoundError
 from app.services.tracker import create_application_quick_add
 from app.services.header import get_header_data, starts_race
+from app.services.leaderboard import build_leaderboard
 from app.services.stats import was_sent
 from app.services.tracker import delete_application, update_application_status
 
@@ -47,8 +49,13 @@ def race_if_just_sent(sent_before, application):
 
 
 def render_table(form_values=None, form_errors=None, status_code=200):
-    """Show the table. When form_errors is given, the Add popup shows already open with them."""
+    """Show the table. When form_errors is given, the Add popup shows already open with them.
+
+    The page also holds the Social tab, so it gets the same leaderboard as the Friends page: it fills the
+    tab's leaderboard (#61) and friends' applications (#62).
+    """
     sections = get_table_sections(current_user)
+    today = app_now().date()  # the season (and so the leaderboard) depends on today's date
     page = render_page(
         "applications/index.html",
         sections=sections,
@@ -56,6 +63,8 @@ def render_table(form_values=None, form_errors=None, status_code=200):
         status_options=STATUS_CHOICES,
         form_values=form_values or {},
         form_errors=form_errors or {},
+        leaderboard=build_leaderboard(current_user, today),
+        season_label=season_label(today),
     )
     return page, status_code
 

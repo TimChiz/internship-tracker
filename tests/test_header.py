@@ -276,8 +276,9 @@ class HeaderOnPageTest(HeaderTestCase):
         choose_rat(self.other_user, get_rat("classic"))
 
         html = self.table()
+        you_tab = html.split('class="social-tab"', 1)[0]  # the Social tab's leaderboard shows your rat too
 
-        self.assertEqual(html.count("images/rats/tough.png"), 2)  # once in the header, once in the car
+        self.assertEqual(you_tab.count("images/rats/tough.png"), 2)  # once in the header, once in the car
         self.assertNotIn("images/rats/classic.png", html)
 
     def test_edit_and_delete_pages_show_the_header(self):
