@@ -1,22 +1,24 @@
 """Tests for friends' applications on the Friends page (issue #62).
 
-The data comes from build_leaderboard (issue #52), which isn't built yet, so these tests give the template
-sample leaderboard entries in the same shape the leaderboard table uses (issue #61).
+These tests give the template sample leaderboard entries in the same shape build_leaderboard (issue #52)
+returns: applied_on is text like "Nov 20, 2026", and applied_at is the real date and time.
 """
 
 import unittest
-from datetime import date
+from datetime import date, datetime, time
 
 from flask import render_template_string
 
 from app import create_app
+from app.services.deadlines import format_date
 
 RENDER = '{% include "friends/friend_applications.html" %}'
 
 
-def application(company, role, applied_on):
-    """One sent application, as build_leaderboard returns it."""
-    return {"company": company, "role": role, "applied_on": applied_on}
+def application(company, role, sent_on):
+    """One sent application, as build_leaderboard returns it: the date as text, plus the real date and time."""
+    return {"company": company, "role": role, "applied_on": format_date(sent_on),
+            "applied_at": datetime.combine(sent_on, time())}
 
 
 def entry(username, applications=(), is_you=False):
@@ -34,7 +36,7 @@ def entry(username, applications=(), is_you=False):
 YOU = entry("tim_cheese", [application("Secret", "My Own Application", date(2026, 11, 25))], is_you=True)
 AHMED = entry("asap_ahmed", [
     application("Google", "STEP Intern", date(2026, 11, 13)),
-    application("Stripe", "SWE Intern", date(2026, 11, 20)),
+    application("Stripe", "SWE Intern", date(2026, 12, 2)),
 ])
 KLARA = entry("klara_konkel", [application("Deloitte", "Consulting Intern", date(2026, 11, 18))])
 LITONG = entry("liiitong")  # a friend who hasn't sent anything yet
@@ -62,7 +64,7 @@ class FriendApplicationsTest(unittest.TestCase):
         rows = self.table_rows(html)
 
         self.assertEqual(len(rows), 3)
-        self.assertIn("Stripe - SWE Intern", rows[0])  # Nov 20
+        self.assertIn("Stripe - SWE Intern", rows[0])  # Dec 2, newer than every November one
         self.assertIn("Deloitte - Consulting Intern", rows[1])  # Nov 18
         self.assertIn("Google - STEP Intern", rows[2])  # Nov 13
         self.assertIn("klara_konkel", rows[1])

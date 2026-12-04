@@ -3,7 +3,7 @@
    To show it, load that CSS file and put {% include "friends/friend_applications.html" %} under the leaderboard.
 
    It reads the same leaderboard the leaderboard table uses (see friends/leaderboard.html, issue #61): each entry's
-   username, rat_image, is_you and applications (each with company, role and applied_on). Your own entry is skipped.
+   username, rat_image, is_you and applications (each with company, role and applied_at). Your own entry is skipped.
 
    Filtering needs no JavaScript: each chip is a link that reloads the page with ?friend=<username>, and the
    #friend-applications at the end jumps back to this section. Without ?friend, or with an unknown name,
@@ -44,7 +44,7 @@
       </tr>
     </thead>
     <tbody>
-      {% for row in rows | sort(attribute="application.applied_on", reverse=true) %}
+      {% for row in rows | sort(attribute="application.applied_at", reverse=true) %}
       <tr>
         <td>
           <div class="friend-applications-friend">
@@ -53,7 +53,7 @@
           </div>
         </td>
         <td class="friend-applications-role">{{ row.application.company }} - {{ row.application.role }}</td>
-        <td class="friend-applications-date">{{ row.application.applied_on.strftime("%b") }} {{ row.application.applied_on.day }}</td>
+        <td class="friend-applications-date">{{ row.application.applied_at.strftime("%b") }} {{ row.application.applied_at.day }}</td>
       </tr>
       {% endfor %}
     </tbody>
