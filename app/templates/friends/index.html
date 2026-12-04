@@ -5,7 +5,8 @@
 
    It needs from the route: friends, incoming and outgoing (from get_friends_page), and header for the layout.
    Each person has username and rat_image; requests also have request_id, and friends have id.
-   Once the route also passes leaderboard and season_label (#52, #53), the leaderboard (#61) shows here too. #}
+   Under them come the leaderboard (#61) and friends' applications (#62), both built from the route's
+   leaderboard and season_label (build_leaderboard, #52). #}
 {% extends "applications/layout.html" %}
 
 {# One person: their rat and their name #}
@@ -22,6 +23,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/friends_page.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/friend_applications.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -108,9 +110,11 @@
   {% endif %}
 </section>
 
-{% if leaderboard is defined %}
 <div class="friends-leaderboard">
-  {% include "friends/leaderboard.html" %} {# #61: shows once the route passes leaderboard and season_label (#52, #53) #}
+  {% include "friends/leaderboard.html" %} {# #61: you and your friends, ranked by cheese this season #}
 </div>
-{% endif %}
+
+<div class="friends-leaderboard">
+  {% include "friends/friend_applications.html" %} {# #62: what your friends sent this season, with a chip per friend #}
+</div>
 {% endblock %}

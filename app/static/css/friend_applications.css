@@ -1,0 +1,132 @@
+/* Styles for friends' applications on the Friends page (templates/friends/friend_applications.html),
+   following the v0 mock. Colors and fonts come from tokens.css, so it works in day and night mode. */
+
+.friend-applications {
+  color: var(--rr-ink);
+  font-family: var(--rr-font-body);
+  scroll-margin-top: 24px; /* a little space above the heading when a chip jumps back to this section */
+}
+
+.friend-applications-title {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding-bottom: 6px;
+  font-family: var(--rr-font-title);
+  font-size: 32px; /* Pixelbasel stays crisp at multiples of 16px */
+  font-weight: 400;
+  line-height: 1;
+  border-bottom: 3px solid var(--rr-ink);
+}
+
+/* The filter chips: outlined boxes, with the selected one filled in */
+
+.friend-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.friend-chip {
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--rr-ink);
+  text-decoration: none;
+  background: var(--rr-panel);
+  border: 2px solid var(--rr-ink);
+  overflow-wrap: anywhere;
+}
+
+.friend-chip:hover {
+  background: var(--rr-band-middle);
+}
+
+.friend-chip[aria-current="true"] {
+  color: var(--rr-action-text);
+  background: var(--rr-action);
+}
+
+.friend-chip:focus-visible {
+  outline: 3px solid var(--rr-ink);
+  outline-offset: 3px;
+}
+
+/* The table: a cream panel with a dark outline and a hard shadow, like the leaderboard */
+
+.friend-applications-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--rr-panel);
+  border: 3px solid var(--rr-ink);
+  box-shadow: 6px 6px 0 var(--rr-ink);
+}
+
+.friend-applications-table th,
+.friend-applications-table td {
+  padding: 12px 20px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--rr-band-middle);
+}
+
+/* Long company or role names may break anywhere, so they wrap instead of widening the table.
+   Names, dates and headings only break if they truly can't fit, so they stay whole on phones. */
+.friend-applications-table .friend-applications-role {
+  overflow-wrap: anywhere;
+}
+
+.friend-applications-table thead th {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rr-ink-2);
+  border-bottom: 3px solid var(--rr-ink);
+}
+
+.friend-applications-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.friend-applications-friend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.friend-applications-rat {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain; /* rats differ in shape, so each fits inside the same square */
+}
+
+.friend-applications-date {
+  white-space: nowrap;
+  color: var(--rr-ink-2);
+}
+
+/* No friends, or nothing sent yet */
+
+.friend-applications-empty {
+  margin: 0;
+  padding: 24px;
+  color: var(--rr-ink-2);
+  background: var(--rr-panel);
+  border: 3px solid var(--rr-ink);
+  box-shadow: 6px 6px 0 var(--rr-ink);
+}
+
+/* Narrow windows: tighter cells, so the three columns fit */
+
+@media (max-width: 600px) {
+  .friend-applications-table th,
+  .friend-applications-table td { padding: 10px 8px; }
+  .friend-applications-table thead th { letter-spacing: 0; }
+  .friend-applications-friend { flex-wrap: wrap; gap: 4px 8px; }
+}
