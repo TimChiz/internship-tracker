@@ -28,9 +28,9 @@ What a student can do today:
   - **Closed:** offers and rejections, tucked behind "See more"
 - **Change an application's status** straight from the table, **edit** any detail, or **delete** it (with a confirmation step).
 - **Watch their rat race:** the first time an application is marked as sent, the rat drives a lap in a red car.
+- **Send, accept and cancel friend requests**, and unfriend people, from the Social tab or the Friends page.
+- **Compare their application stats with their friends** on a leaderboard for the current season, and see which applications their friends have sent.
 - **Switch between day and night mode.**
-
-Coming in MVP 2: adding friends, and a seasonal leaderboard where friends compete on who has sent the most applications. See [MVPs](#mvps).
 
 ---
 
@@ -39,7 +39,7 @@ Coming in MVP 2: adding friends, and a seasonal leaderboard where friends compet
 | MVP | Status | What it includes | Details |
 | --- | --- | --- | --- |
 | **MVP 1** | ✅ Done, tagged [`v1.0-mvp1`](https://github.com/TimChiz/internship-tracker/tree/v1.0-mvp1) | Accounts and Name Your Rat, the Applications table, adding, editing and deleting, the header with the racing rat, error pages | [Complete MVP 1 documentation](docs/MVP%20documentation/complete_mvp1_documentation.md) |
-| **MVP 2** | 🚧 In progress | More rats to pick from, prioritising rolling applications, auto-filling `https://` in links, adding friends, and a leaderboard of you and your friends that resets every May | [MVP 2 issues](https://github.com/TimChiz/internship-tracker/issues) |
+| **MVP 2** | ✅ Done, tagged [`v2.0-mvp2`](https://github.com/TimChiz/internship-tracker/tree/v2.0-mvp2) | Sending, accepting and cancelling friend requests, comparing your application stats with your friends on a leaderboard, friends' applications, the You/Social tabs, 5 more rats, rolling applications first, and adding `https://` to links | [Complete MVP 2 documentation](docs/MVP%20documentation/complete_mvp2_documentation.md) |
 | **MVP 3** | Planned | The final version, shaped by what users tell us about MVP 2 | |
 
 Each MVP is tested with real students, and their feedback decides what changes in the next one. See [User research](#user-research).
@@ -88,7 +88,7 @@ No API keys or accounts with other services are needed.
 | Web framework | Flask |
 | Database | SQLite, through Flask-SQLAlchemy |
 | Logins | Flask-Login, with passwords stored only as hashes |
-| Pages | Jinja templates, HTML and CSS. JavaScript is used only for day/night mode and the show-password buttons |
+| Pages | Jinja templates, HTML and CSS. JavaScript is used only for day/night mode, the show-password buttons and adding `https://` to links |
 | Tests | Python's `unittest` |
 
 The project uses layered architecture:
@@ -104,8 +104,8 @@ app/models.py      The database tables
 internship-tracker/
 ├── app/
 │   ├── __init__.py      create_app(): builds the app and connects the database and logins
-│   ├── models.py        users and applications tables
-│   ├── routes/          one file per area: auth, applications, errors, home
+│   ├── models.py        users, applications and friend_requests tables
+│   ├── routes/          one file per area: auth, applications, friends, leaderboard, errors, home
 │   ├── services/        the rules behind each page
 │   ├── repositories/    database queries
 │   ├── templates/       the pages (Jinja)
@@ -118,7 +118,7 @@ internship-tracker/
 └── requirements.txt
 ```
 
-The [MVP 1 documentation](docs/MVP%20documentation/complete_mvp1_documentation.md#3-implementation) explains every route, table and rule in detail.
+The [MVP 1](docs/MVP%20documentation/complete_mvp1_documentation.md#3-implementation) and [MVP 2](docs/MVP%20documentation/complete_mvp2_documentation.md#3-implementation) documentation explain every route, table and rule in detail.
 
 ---
 
