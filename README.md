@@ -71,6 +71,17 @@ You need **Python 3.10 or newer**.
 
 The database is created automatically the first time, at `instance/ratrace.sqlite`. **If you ran an older version before**, delete or rename that file first: the app doesn't update existing tables, so an old database is missing newer columns and sign-up will fail.
 
+### Run with Docker
+
+With Docker Desktop running, build the image and start the app from the repository root:
+
+```bash
+docker build -t rat-race .
+docker run --name rat-race -p 5000:5000 -v ratrace_data:/app/instance rat-race
+```
+
+Open http://127.0.0.1:5000. The named `ratrace_data` volume keeps the SQLite database when the container is stopped or recreated. Stop the app with **Ctrl+C**; start the same container again with `docker start rat-race`. This uses Flask's development server and is intended for local development, not production.
+
 **To run the tests:**
 ```bash
 python -m unittest discover tests
