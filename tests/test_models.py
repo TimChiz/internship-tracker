@@ -97,3 +97,17 @@ class ModelsTest(unittest.TestCase):
     def test_each_test_starts_with_an_empty_database(self):
         """Proves test isolation: no users are left over from the tests above."""
         self.assertEqual(User.query.count(), 0)
+    
+    def test_new_application_shares_everything_by_default(self):
+        # Created without mentioning share_company / share_role, like quick add does.
+        user = User(email="rat@example.com", password_hash="not-a-real-hash")
+        db.session.add(user)
+        db.session.commit()
+
+        application = Application(user_id=user.id, company="Stripe", role="SWE Intern")
+        db.session.add(application)
+        db.session.commit()
+
+        # default=True filled both in on insert.
+        self.assertTrue(application.share_company)
+        self.assertTrue(application.share_role)

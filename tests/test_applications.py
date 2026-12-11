@@ -13,6 +13,7 @@ from app.services.applications import (
     create_application,
     group_applications,
     validate_application_form,
+    read_visibility
 )
 from app.services.auth import claim_username, register_user
 
@@ -37,6 +38,7 @@ def make_application(**fields):
 def row_names(section):
     """The company of each row in a section, in order."""
     return [row["name"].split(" - ")[0] for row in section["rows"]]
+
 
 
 class ValidateApplicationFormTest(unittest.TestCase):
@@ -319,6 +321,34 @@ class ApplicationsPageTest(unittest.TestCase):
 
         html = self.client.get("/applications").get_data(as_text=True)
         self.assertNotIn("Secret Co", html)
+
+class ReadVisibilityTest(unittest.TestCase):
+    """The visibility toggles in a submitted form -> (share_company, share_role)."""
+
+    def test_form_without_toggles_shares_everything(self):
+        # Quick add and any form without the toggles: no marker.
+        self.assertEqual(read_visibility({"company": "Stripe"}), (True, True))
+
+    def test_show_full_details_shares_everything(self):
+        form = {"visibility_form": "1", "share_all": "on"}
+        self.assertEqual(read_visibility(form), (True, True))
+
+    def test_show_full_details_wins_over_the_other_two(self):
+        # share_all ticked, the other two missing: still both shared.
+        form = {"visibility_form": "1", "share_all": "on", "share_role": "on"}
+        self.assertEqual(read_visibility(form), (True, True))
+
+    def test_only_role_shared(self):
+        form = {"visibility_form": "1", "share_role": "on"}
+        self.assertEqual(read_visibility(form), (False, True))
+
+    def test_only_company_shared(self):
+        form = {"visibility_form": "1", "share_company": "on"}
+        self.assertEqual(read_visibility(form), (True, False))
+
+    def test_everything_switched_off(self):
+        # Only the marker: every toggle unticked, so share nothing.
+        self.assertEqual(read_visibility({"visibility_form": "1"}), (False, False))
 
 
 if __name__ == "__main__":
