@@ -4,7 +4,7 @@ on: # 2. Trigger events
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+
 
 jobs: # 3. One or more jobs to execute
   test-code:
@@ -17,7 +17,7 @@ jobs: # 3. One or more jobs to execute
       - name: Set up python
         uses: actions/setup-python@v4 # Pre-built action to install Python
         with:
-          python-version: '3.12'
+          python-version: '3.14'
 
       - name: Install dependencies and test
         run: | # Multi-line shell commands
