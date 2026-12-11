@@ -5,7 +5,12 @@
    Pages that extend applications/layout.html already have it. To use it on another page:
    1. In the route, pass header=get_header_data(current_user) from app/services/header.py.
    2. In the <head>, load js/theme.js, then css/header_parts.css, css/app_header.css and css/tabs.css.
-   3. Put {% include "components/app_header.html" %} at the top of the <body>. #}
+   3. Put {% include "components/app_header.html" %} at the top of the <body>.
+
+   The onboarding tour (routes/onboarding.py) can also pass these. Other pages leave them out and nothing changes:
+   - social_url: where SOCIAL goes instead of the Social tab.
+   - count_tip and social_tip: a hint bubble beside the count and under SOCIAL, which then glows.
+     Styled by css/first_application.css, which only the tour loads. #}
 {% from "components/header_parts.html" import logo_link, theme_switch %}
 <header class="app-header">
   <div class="app-header-row">
@@ -14,16 +19,18 @@
     <div class="app-header-side"> {# the rat and the count, with the You/Social toggle under them #}
       <div class="app-header-rat">
         <img class="app-header-rat-image" src="{{ url_for('static', filename=header.rat_image) }}" alt="Your rat"> {# the rat picked on Name Your Rat; rats differ in shape, so the CSS sets only its height #}
-        <p class="app-header-count" title="Applications sent">
+        <p class="app-header-count{% if count_tip %} tour-pop{% endif %}" title="Applications sent">
           <span class="app-header-count-label">Applications sent: </span>{{ header.sent_count }} {# the label is for screen readers only #}
         </p>
+        {% if count_tip %}<p class="coach coach-count">{{ count_tip }}</p>{% endif %}
       </div>
       {# The You/Social toggle (#57): plain links to the two tabs of the Applications page. On that page they switch
          tabs without reloading; on any other page they open it on that tab. css/tabs.css explains how. #}
       <nav class="tab-toggle" aria-label="Tabs">
         <a class="tab-link tab-link-you" href="{{ url_for('applications.index') }}#you">YOU<span class="visually-hidden tab-link-state"> (open)</span></a>
-        <a class="tab-link tab-link-social" href="{{ url_for('applications.index') }}#social">SOCIAL<span class="visually-hidden tab-link-state"> (open)</span></a> {# "(open)" is read out after the open tab #}
+        <a class="tab-link tab-link-social{% if social_tip %} tour-glow{% endif %}" href="{{ social_url or url_for('applications.index') ~ '#social' }}">SOCIAL<span class="visually-hidden tab-link-state"> (open)</span></a> {# "(open)" is read out after the open tab #}
       </nav>
+      {% if social_tip %}<p class="coach coach-social">{{ social_tip }}</p>{% endif %}
     </div>
     <form method="post" action="{{ url_for('auth.logout') }}" class="app-header-logout"> {# a form (POST), so a link can't log anyone out by accident #}
       <button type="submit" class="logout-button">Log out</button> {# styled in applications.css #}

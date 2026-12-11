@@ -115,7 +115,7 @@ def name_your_rat():
         return show_form_again("auth/name_your_rat.html", errors, username=username, chosen_rat=rat, **page)
 
     choose_rat(current_user, rat)
-    return redirect(url_for("onboarding.friend_request"))
+    return redirect(url_for("onboarding.start"))  # onboarding: the joke first application, then add a friend
 
 
 def username_required(view):

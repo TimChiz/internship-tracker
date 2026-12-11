@@ -1,0 +1,166 @@
+{# Onboarding, the joke first application (issue #63): a copy of the Applications page where a new user adds a joke
+   application by doing it. A glowing button and a hint bubble show what to click next.
+   routes/onboarding.py renders it with step set to one of:
+   - "start" (/welcome): the race starts, then + ADD glows. Its popup types the joke application in by itself.
+   - "saved" (/welcome/saved): the joke application is in the table, and its status glows.
+   - "applied" (/welcome/applied): the rat races, the count goes up by one, and SOCIAL glows.
+     Those last two hints are in the header (count_tip and social_tip, see components/app_header.html).
+
+   No JavaScript. Like on the real page, the popup opens with HTML's popover attribute and the status list is a
+   <details> tag. The typing, glows and hints are CSS animations in css/first_application.css.
+   Nothing is saved: SAVE and Applied sit in forms that only open the next page. #}
+{% extends "applications/layout.html" %}
+
+{# The joke application's row. Built like the real table's rows (app_row in applications/index.html), but the name
+   isn't a link, the website isn't real, and only Applied can be picked from the status list. #}
+{% macro joke_table_row(row) %}
+<tr class="tour-row">
+  <td class="cell-name">{{ row.name }}</td>
+  <td><span class="tour-fake-link" title="Not a real website">Open&nbsp;↗</span></td>
+  <td>
+    {% if step == "saved" %}
+    <details class="status-menu">
+      <summary class="tag tag-{{ row.status }} tour-glow" aria-label="Status: {{ row.status_label }}. Change status">{{ row.status_label }} <span aria-hidden="true">▾</span></summary>
+      <form method="get" action="{{ url_for('onboarding.applied') }}" class="status-options"> {# only opens the next page #}
+        {% for value, label in status_options %}
+        {% if value == "applied" %}
+        <span class="tour-pick"> {# Applied, with its hint beside it #}
+          <button type="submit" class="tag tag-{{ value }} tour-glow">{{ label }}</button>
+          <span class="coach coach-left coach-applied">Click Applied</span>
+        </span>
+        {% else %}
+        <button type="button" class="tag tag-{{ value }}" disabled>{{ label }}</button> {# greyed out, like the current status on the real page #}
+        {% endif %}
+        {% endfor %}
+      </form>
+    </details>
+    {% else %}
+    <span class="tag tag-{{ row.status }}">{{ row.status_label }}</span>
+    {% endif %}
+  </td>
+  <td> {# the joke application has no notes, so the first hint sits here, beside the status #}
+    {% if step == "saved" %}
+    <p class="coach coach-left coach-status">Click on the status button</p>
+    {% endif %}
+  </td>
+  <td><span class="deadline">{{ row.deadline_text }}</span></td>
+</tr>
+{% endmacro %}
+
+{% block page_title %}Your first application{% endblock %}
+{% block heading %}Applications{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/first_application.css') }}">{% endblock %}
+
+{% block title_actions %}
+<div class="coach-anchor">
+  {% if step == "start" %}
+  <button type="button" class="rr-btn tour-glow after-race-start" popovertarget="add-popup">+ ADD</button>
+  <p class="coach coach-below after-race-start">Click here to apply</p>
+  {% else %}
+  <button type="button" class="rr-btn" disabled>+ ADD</button> {# already done; the next hint is in the table #}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+{% if step == "start" %}
+<section class="panel empty-panel">
+  <h2>No applications yet</h2>
+  <p>Click + ADD to add your first one.</p>
+</section>
+{% else %}
+<div class="table-wrap">
+  <table class="app-table">
+    <colgroup>
+      <col class="col-name"><col class="col-link"><col class="col-status"><col class="col-notes"><col class="col-deadline">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Link</th>
+        <th scope="col">Status</th>
+        <th scope="col">Notes</th>
+        <th scope="col">Deadline</th>
+      </tr>
+    </thead>
+    {# The joke application starts in To apply and moves to Applied, like a real one #}
+    {% for section, status in (("To apply", "to_do"), ("Applied", "applied")) %}
+    <tbody>
+      <tr class="section-header">
+        <th colspan="5" scope="rowgroup">{{ section }} · {{ 1 if row.status == status else 0 }}</th>
+      </tr>
+      {% if row.status == status %}
+      {{ joke_table_row(row) }}
+      {% else %}
+      <tr><td colspan="5" class="muted">Nothing here yet</td></tr>
+      {% endif %}
+    </tbody>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+<p class="tour-skip"><a href="{{ social_url }}">Skip the tour</a></p> {# skips only this part: the add-a-friend step comes next, and it has its own Skip #}
+{% endblock %}
+
+{% block after_main %}
+{% if step == "start" %}
+{# The race start: three red lights come on one by one, then they all turn green, GO! appears and the user's rat
+   speeds off in its car. It plays once as the page opens, then fades away. Clicks go straight through it. #}
+<div class="race-start" aria-hidden="true">
+  <div class="race-start-box">
+    <div class="race-start-lights"><span></span><span></span><span></span></div>
+    <p class="race-start-words"><span class="race-start-ready">READY...</span><span class="race-start-go">GO!</span></p>
+    <div class="race-start-car"> {# the same car and rat as the race track (css/race_track.css), drawn bigger #}
+      <span class="racer-speed-lines"></span>
+      <img class="racer-rat" src="{{ url_for('static', filename=header.rat_image) }}" alt="">
+      <img class="racer-car" src="{{ url_for('static', filename='images/race-car.svg') }}" alt="" width="96" height="34">
+    </div>
+  </div>
+</div>
+
+{# The Add popup, typing the joke application in by itself. It looks like the real one, but the fields are only
+   text: each letter appears a moment after the one before it (--start and --i set when, in the CSS).
+   The animations start each time the popup opens, so closing and reopening types it again. #}
+<div id="add-popup" class="popup tour-popup" popover role="dialog" aria-labelledby="add-title" style="--letter-ms: {{ letter_ms }}ms">
+  <div class="popup-head">
+    <h2 id="add-title">Add an application</h2>
+    <button type="button" class="close-btn" popovertarget="add-popup" popovertargetaction="hide" aria-label="Close">✕</button>
+  </div>
+
+  <div class="add-form">
+    {% for field in typed_fields %}
+    <div class="field">
+      <span class="field-label">{{ field.label }}{% if field.label != "Link" %} <span aria-hidden="true">*</span>{% endif %}</span>
+      <p class="rr-input typed-input" style="--start: {{ field.start_ms }}ms">
+        <span class="visually-hidden">{{ field.text }}</span> {# screen readers get the whole text at once #}
+        <span aria-hidden="true">
+          {%- for letter in field.text %}<span class="typed-letter" style="--i: {{ loop.index0 }}">{{ letter }}</span>{% endfor -%}
+          <span class="typed-caret" style="--count: {{ field.text|length }}"></span>
+        </span>
+      </p>
+    </div>
+    {% endfor %}
+
+    <div class="field-row">
+      <div class="field">
+        <span class="field-label">Status</span>
+        <p class="rr-input typed-input">To do</p>
+      </div>
+      <div class="field">
+        <span class="field-label">Deadline</span>
+        <p class="rr-input typed-input"></p> {# none: it's rolling #}
+      </div>
+    </div>
+
+    <p class="checkbox"><span class="typed-checkbox" style="--start: {{ typed_by_ms }}ms"></span>Rolling deadline</p> {# ticks itself after the typing #}
+
+    {# SAVE starts glowing, and its hint appears, once everything is typed #}
+    <form method="get" action="{{ url_for('onboarding.saved') }}" class="tour-save" style="--start: {{ typed_by_ms + 300 }}ms"> {# only opens the next page #}
+      <button type="submit" class="rr-btn tour-glow">SAVE</button>
+      <p class="coach coach-left">Save an application link to add to your hit list</p>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
