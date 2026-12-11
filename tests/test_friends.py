@@ -150,7 +150,7 @@ class FriendsTest(unittest.TestCase):
         with self.assertRaises(IntegrityError):
             db.session.commit()
 
-    def test_cannot_send_the_same_request_twice(self):
+    def test_database_rejects_a_duplicate_request_pair(self):
         # uq_friend_requests_pair: at most one Klara → Litong row.
         self.add_request(self.klara, self.litong)
         db.session.add(FriendRequest(from_user_id=self.klara.id, to_user_id=self.litong.id))
