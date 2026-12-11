@@ -48,7 +48,7 @@ Each MVP is tested with real students, and their feedback decides what changes i
 
 ## How to run it
 
-You need **Python 3.10 or newer**.
+You need **Python 3.12 or newer**.
 
 1. **Get the code:**
    ```bash
