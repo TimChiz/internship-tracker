@@ -1,0 +1,20 @@
+{# Onboarding, step 1 of the add-a-friend part (issue #84): a pretend friend request from example_rat.
+   It looks like a request on the Friends page, but ACCEPT is a link to the next step, so nothing is saved.
+   Rendered by onboarding.friend_request. Styled by css/onboarding.css. #}
+{% extends "auth/layout.html" %}
+
+{% block page_title %}Your first friend request{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/onboarding.css') }}">{% endblock %}
+
+{% block heading %}Race your friends{% endblock %}
+{% block subhead %}<p>On Rat Race, you and your friends compare how many applications you've sent. Here's what a friend request looks like.</p>{% endblock %}
+
+{% block form %}
+<div class="onboarding-request">
+  <img class="onboarding-rat" src="{{ url_for('static', filename=example_rat.image) }}" alt="">
+  <p class="onboarding-request-text"><strong>{{ example_friend }}</strong> wants to be your friend!</p>
+</div>
+<a class="rr-btn onboarding-btn" href="{{ url_for('onboarding.share_username') }}">ACCEPT</a>
+{% endblock %}
+
+{% block footer %}<a href="{{ url_for('applications.index') }}">Skip</a>{% endblock %}

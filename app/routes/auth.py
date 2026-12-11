@@ -94,6 +94,7 @@ def name_your_rat():
     """Show the Name Your Rat screen, and save the username and the picked rat when the form is sent.
 
     Only needs a logged-in user. Someone who already has a username goes to their applications.
+    A new user goes on to onboarding (#84), which ends on their applications.
     """
     if current_user.username is not None:
         return redirect(url_for("applications.index"))
@@ -114,7 +115,7 @@ def name_your_rat():
         return show_form_again("auth/name_your_rat.html", errors, username=username, chosen_rat=rat, **page)
 
     choose_rat(current_user, rat)
-    return redirect(url_for("applications.index"))
+    return redirect(url_for("onboarding.friend_request"))
 
 
 def username_required(view):

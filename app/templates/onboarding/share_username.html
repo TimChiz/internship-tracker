@@ -1,0 +1,22 @@
+{# Onboarding, step 2 of the add-a-friend part (issue #84): explains that example_rat was practice, and shows
+   the user's own username to send to their real friends. Then they go to the tracker.
+   Rendered by onboarding.share_username. Styled by css/onboarding.css. #}
+{% extends "auth/layout.html" %}
+
+{% block page_title %}Share your username{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/onboarding.css') }}">{% endblock %}
+
+{% block heading %}Now add your real friends{% endblock %}
+{% block subhead %}<p>That was just practice: {{ example_friend }} isn't a real rat. Send your friends your username so they can add you.</p>{% endblock %}
+
+{% block form %}
+<div class="onboarding-username">
+  <img class="onboarding-rat" src="{{ url_for('static', filename=rat.image) }}" alt="Your rat">
+  <div>
+    <p class="onboarding-username-label">Your username</p>
+    <p class="onboarding-username-name">{{ username }}</p>
+  </div>
+</div>
+<p class="onboarding-tip">To add a friend, open the <strong>SOCIAL</strong> tab and type their username in Manage Friends.</p>
+<a class="rr-btn onboarding-btn" href="{{ url_for('applications.index') }}">GO TO MY TRACKER</a>
+{% endblock %}
