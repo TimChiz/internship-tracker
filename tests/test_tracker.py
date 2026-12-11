@@ -17,6 +17,7 @@ from app.services.tracker import (
     get_display_name,
     parse_quick_add,
     update_application_status,
+    update_visibility,
 )
 
 
@@ -223,6 +224,32 @@ class TrackerServiceTest(unittest.TestCase):
         self.assertEqual(
             ApplicationRepository.count_sent_between(self.user_a.id, start, end), 1
         )
+    def test_update_visibility_saves_both_and_the_updated_time(self):
+        application = create_application_quick_add(
+            self.user_a.id, "Stripe - SWE Intern", self.current_time
+        )
+        changed_time = datetime(2026, 11, 12, 12, 0)
+
+        updated = update_visibility(
+            self.user_a.id, application.id, False, True, changed_time
+        )
+
+        self.assertFalse(updated.share_company)   # company hidden
+        self.assertTrue(updated.share_role)       # role still shared
+        self.assertEqual(updated.updated_at, changed_time)
+
+    def test_another_user_cannot_change_visibility(self):
+        application = create_application_quick_add(
+            self.user_a.id, "Stripe - SWE Intern", self.current_time
+        )
+
+        with self.assertRaises(NotFoundError):
+            update_visibility(self.user_b.id, application.id, False, False, self.current_time)
+
+        # Re-read it from the database
+        db.session.refresh(application)
+        self.assertTrue(application.share_company)
+        self.assertTrue(application.share_role)
 
 
 if __name__ == "__main__":
