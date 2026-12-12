@@ -2,10 +2,11 @@
 
 Two short pages a new user sees after Name Your Rat:
 1. /welcome/friend-request: a pretend friend request from example_rat, to show how requests work.
-2. /welcome/share-username: their own username, to send to their real friends.
+2. /welcome/share-username: a real Add friend form, so they send their first friend request, and their own
+   username to share. The form posts to friends.add, the same route as the Friends page.
 
-Nothing here is saved. example_rat isn't a real account, and accepting it only moves on to the next page,
-so it never shows up on the leaderboard or in the friends list. Both pages can be skipped.
+The pretend request saves nothing: example_rat isn't a real account, and accepting it only moves on to the next
+page, so it never shows up on the leaderboard or in the friends list. Both pages can be skipped.
 The joke first application (#63) will go before these pages: when it's built, Name Your Rat sends new users
 there first, and its last step links to /welcome/friend-request.
 """
@@ -36,7 +37,7 @@ def friend_request():
 @onboarding.route("/welcome/share-username")
 @username_required
 def share_username():
-    """Show the user's own username, so they can send it to their friends."""
+    """Show the Add friend form for the first real request, and the user's own username to share."""
     return render_template(
         "onboarding/share_username.html",
         example_friend=EXAMPLE_FRIEND,
