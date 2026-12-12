@@ -1,7 +1,6 @@
 from app import db
 from app.models import FriendRequest, User
 from sqlalchemy import and_, or_
-from app.models import FriendRequest
 
 class FriendRepository:
 
