@@ -138,6 +138,26 @@ def update_application_status(
     db.session.commit()
     return application
 
+def update_visibility(
+    user_id: int,
+    application_id: int,
+    share_company: bool,
+    share_role: bool,
+    current_time: datetime
+    ):
+    """
+    Change what will be shown to friends of one of this user's applications;
+    raises NotFoundError if the application doesn't exist or isn't this user's
+    """
+    application = ApplicationRepository.get_for_user(user_id, application_id)
+    if application is None:
+        raise NotFoundError()
+    application.share_company = share_company
+    application.share_role = share_role
+    application.updated_at = current_time
+    db.session.commit()
+    return application
+
 
 def delete_application(user_id: int, application_id: int) -> None:
     """Delete an owned application."""

@@ -15,10 +15,11 @@ from app.services.applications import (
     get_table_sections,
     update_application,
     validate_application_form,
+    read_visibility
 )
 from app.services.deadlines import season_label
 from app.services.errors import NotFoundError
-from app.services.tracker import create_application_quick_add
+from app.services.tracker import create_application_quick_add, update_visibility
 from app.services.header import get_header_data, starts_race
 from app.services.leaderboard import build_leaderboard
 from app.services.stats import was_sent
@@ -133,6 +134,22 @@ def change_status(application_id):
     race_if_just_sent(sent_before, application)
     return redirect(url_for("applications.index"))
 
+@applications.route("/applications/<int:application_id>/visibility", methods=["POST"])
+@username_required
+def change_visibility(application_id):
+    """
+    Change what friends see of one application, then go back to the table.
+    """
+    share_company, share_role = read_visibility(request.form)
+    try:
+        update_visibility(
+            current_user.id, application_id, share_company, share_role, app_now()
+        )
+    # if it doesn't exist, or doesn't belong to the user who is requesting
+    except NotFoundError:
+        abort(404)
+    #redirecting
+    return redirect(url_for("applications.index"))
 
 @applications.route("/applications/<int:application_id>/edit", methods=["GET", "POST"])
 @username_required

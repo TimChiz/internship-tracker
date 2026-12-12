@@ -23,6 +23,22 @@ MAX_URL_LENGTH = 2048
 # The form fields the Add popup sends, so routes and templates use the same names
 FORM_FIELDS = ("company", "role", "url", "status", "deadline", "is_rolling", "notes")
 
+def read_visibility(form) -> tuple[bool, bool]:
+    """
+    Read the "who can see this" toggles from a submitted form. Returns (share company, share_role)
+    """
+    # No toggles in this form at all (e.g. quick add): share everything, as before.
+    if "visibility_form" not in form:
+        return True, True
+    
+    # "Show full details" ticked: share both, whatever the other two say.
+    if "share_all" in form:
+        return True, True
+    
+    # "Show full details" off: each of the two toggles decides for itself.
+    return "share_company" in form, "share_role" in form
+    
+
 
 def validate_application_form(form: dict) -> tuple[dict, dict]:
     """Check the Add form and return (values, errors).
