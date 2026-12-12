@@ -1,12 +1,12 @@
-"""Tests for the add-a-friend onboarding step (issue #84): the pretend request from example_rat, and the page
-where the user sends their first real request and sees their own username. The pretend request must never save
-a friend request or create an account; only the real form sends one."""
+"""Tests for the add-a-friend onboarding step (issue #84), on a copy of the Social tab: the pretend request from
+example_rat, then the real Add friend box with example_rat on the leaderboard. The pretend request must never save
+a friend request or create an account; only the real Add friend form sends one."""
 
 import unittest
 
 from app import create_app, db
 from app.models import FriendRequest, User
-from app.services.rats import choose_rat, get_rat
+from app.services.leaderboard import with_pretend_friend
 
 
 class OnboardingTest(unittest.TestCase):
@@ -38,41 +38,42 @@ class OnboardingTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return response.get_data(as_text=True)
 
-    def test_pretend_request_comes_from_example_rat(self):
+    def test_tour_is_on_the_social_tab_with_the_shared_header(self):
+        self.log_in(self.user)
+
+        html = self.page("/welcome/friend-request")
+
+        self.assertIn('class="app-header"', html)
+        self.assertIn('id="social-tour" class="social-tour"', html)
+        self.assertIn('class="leaderboard"', html)
+        self.assertIn("css/onboarding.css", html)
+
+    def test_step_one_shows_the_pretend_request_and_accept_is_a_link(self):
         self.log_in(self.user)
 
         html = self.page("/welcome/friend-request")
 
         self.assertIn("<strong>example_rat</strong> wants to be your friend!", html)
-        self.assertIn("css/onboarding.css", html)
+        self.assertIn('href="/welcome/add-friend">ACCEPT</a>', html)
+        self.assertIn('<a href="/applications">Skip the tour</a>', html)
 
-    def test_accept_and_skip_are_links_not_forms(self):
-        """Accepting only moves to the next page, and Skip goes to the tracker. Neither sends a form."""
+    def test_step_two_puts_example_rat_on_the_leaderboard_and_lights_up_add_friend(self):
         self.log_in(self.user)
 
-        html = self.page("/welcome/friend-request")
+        html = self.page("/welcome/add-friend")
+        board = html.split('id="leaderboard-title"', 1)[1]
 
-        self.assertIn('href="/welcome/share-username">ACCEPT</a>', html)
-        self.assertIn('<a href="/applications">Skip</a>', html)
-        self.assertNotIn("<form", html)
+        self.assertIn("example_rat", board)
+        self.assertIn("they aren't a real rat", html)
+        self.assertIn("rr-input tour-glow", html)
+        self.assertIn("Your username, to send to friends: <strong>tim_cheese</strong>", html)
+        self.assertNotIn("wants to be your friend!", html)  # the request was accepted on step one
 
-    def test_share_page_shows_your_username_and_rat(self):
-        choose_rat(self.user, get_rat("cowboy"))
+    def test_add_friend_form_sends_a_real_request(self):
+        """The form posts to the same route as the Social tab, so the first request is a real one."""
         self.log_in(self.user)
-
-        html = self.page("/welcome/share-username")
-
-        self.assertIn('<p class="onboarding-username-name">tim_cheese</p>', html)
-        self.assertIn("images/rats/cowboy.png", html)
-        self.assertIn("example_rat isn't a real rat", html)
-        self.assertIn('<a href="/applications">Skip for now</a>', html)
-
-    def test_share_page_form_sends_a_real_request(self):
-        """The form posts to the Friends page's add route, so the first request is a real one."""
-        self.log_in(self.user)
-        html = self.page("/welcome/share-username")
-        self.assertIn('method="post" action="/friends"', html)
-        self.assertIn('name="identifier"', html)
+        html = self.page("/welcome/add-friend")
+        self.assertIn('method="post" action="/friends" class="add-friend-form"', html)
 
         klara = User(email="klara@example.com", password_hash="not-a-real-hash", username="klara")
         db.session.add(klara)
@@ -87,13 +88,21 @@ class OnboardingTest(unittest.TestCase):
         self.log_in(self.user)
 
         self.page("/welcome/friend-request")
-        self.page("/welcome/share-username")
+        self.page("/welcome/add-friend")
 
         self.assertEqual(db.session.query(FriendRequest).count(), 0)
         self.assertEqual(db.session.query(User).count(), 1)  # no example_rat account was made
 
+    def test_example_rat_is_gone_from_the_real_social_tab(self):
+        self.log_in(self.user)
+        self.page("/welcome/add-friend")
+
+        html = self.page("/applications")
+
+        self.assertNotIn("example_rat", html)
+
     def test_logged_out_goes_to_login(self):
-        for path in ("/welcome/friend-request", "/welcome/share-username"):
+        for path in ("/welcome/friend-request", "/welcome/add-friend"):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 302)
             self.assertTrue(response.location.endswith("/login"))
@@ -108,6 +117,30 @@ class OnboardingTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.location.endswith("/name-your-rat"))
+
+
+class PretendFriendTest(unittest.TestCase):
+    """with_pretend_friend adds example_rat to a copy of the leaderboard, ranked like everyone else."""
+
+    def test_pretend_friend_is_ranked_and_the_original_list_is_unchanged(self):
+        me = {"username": "tim_cheese", "rat_image": "images/rats/classic.png", "cheese": 2, "is_you": True,
+              "applications": [], "rank": 1}
+        board = [me]
+
+        result = with_pretend_friend(board, "example_rat", "images/rats/jazz.png")
+
+        self.assertEqual([(entry["username"], entry["rank"]) for entry in result],
+                         [("tim_cheese", 1), ("example_rat", 2)])
+        self.assertEqual(len(board), 1)  # the real leaderboard isn't changed
+
+    def test_pretend_friend_ties_with_a_user_who_has_no_cheese(self):
+        me = {"username": "zed", "rat_image": "images/rats/classic.png", "cheese": 0, "is_you": True,
+              "applications": []}
+
+        result = with_pretend_friend([me], "example_rat", "images/rats/jazz.png")
+
+        self.assertEqual([(entry["username"], entry["rank"]) for entry in result],
+                         [("example_rat", 1), ("zed", 1)])
 
 
 if __name__ == "__main__":
