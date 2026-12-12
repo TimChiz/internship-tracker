@@ -24,6 +24,7 @@ from app.services.header import get_header_data, starts_race
 from app.services.leaderboard import build_leaderboard
 from app.services.stats import was_sent
 from app.services.tracker import delete_application, update_application_status
+from app.services.friends import get_friends_page
 
 applications = Blueprint("applications", __name__)
 
@@ -57,6 +58,7 @@ def render_table(form_values=None, form_errors=None, status_code=200):
     """
     sections = get_table_sections(current_user)
     today = app_now().date()  # the season (and so the leaderboard) depends on today's date
+    friends_page = get_friends_page(current_user)   # the same lists the Friends page shows
     page = render_page(
         "applications/index.html",
         sections=sections,
@@ -66,6 +68,8 @@ def render_table(form_values=None, form_errors=None, status_code=200):
         form_errors=form_errors or {},
         leaderboard=build_leaderboard(current_user, today),
         season_label=season_label(today),
+        incoming=friends_page["incoming"],   # requests sent to me, shown on the Social tab
+        outgoing=friends_page["outgoing"],   # requests I sent that are still waiting
     )
     return page, status_code
 

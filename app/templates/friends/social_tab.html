@@ -11,6 +11,19 @@
       {# Sends through the Friends page's route (#51), which shows how it went on /friends #}
       <section class="panel add-friend" aria-labelledby="add-friend-title">
         <h2 id="add-friend-title" class="social-title"><a class="social-title-link" href="{{ url_for('friends.index') }}">Manage Friends</a></h2> {# opens the Friends page: requests and friends #}
+        {# Without this, a waiting request is only visible on /friends, and nobody lands there after logging in #}
+        {% if incoming %}
+        <p class="social-requests">
+          <a href="{{ url_for('friends.index') }}">
+            {{ incoming|length }} friend request{{ 's' if incoming|length != 1 }} waiting for you →
+          </a>
+        </p>
+        {% endif %}
+        {% if outgoing %}
+        <p class="muted social-requests">
+          Waiting for {{ outgoing|map(attribute='username')|join(', ') }} to accept
+        </p>
+        {% endif %}
         <form method="post" action="{{ url_for('friends.add') }}" class="add-friend-form">
           <div class="field">
             <label for="friend-name">Username or email</label>
