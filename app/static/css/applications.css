@@ -426,6 +426,24 @@ textarea.rr-input {
   accent-color: var(--rr-ink);
 }
 
+/* Application visibility in the Add popup: a heading and two checkboxes side by side */
+.visibility {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.visibility legend {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .required-note {
   margin: 0;
   font-size: 14px;
