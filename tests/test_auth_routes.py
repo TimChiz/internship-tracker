@@ -142,7 +142,7 @@ class NameYourRatTest(AuthRoutesTest):
         self.log_in()
         response = self.client.post("/name-your-rat", data={"username": "rat_one"})
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(response.location.endswith("/welcome/friend-request"))
+        self.assertTrue(response.location.endswith("/welcome"))
         self.assertEqual(db.session.query(User).filter_by(email=EMAIL).first().username, "rat_one")
 
 
