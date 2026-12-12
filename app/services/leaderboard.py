@@ -60,11 +60,18 @@ def build_leaderboard(me: User, today: date) -> list[dict]:
             "applications": shown_by_user[user.id],
         })
 
-    # Most cheese first; equal cheese goes A to Z by username (ignoring capitals).
+    return rank_entries(entries)
+
+
+def rank_entries(entries: list[dict]) -> list[dict]:
+    """Sort the entries and give each one its rank. Returns the same list, sorted.
+
+    Most cheese first; equal cheese goes A to Z by username (ignoring capitals).
+    Ranks have ties (1, 2, 2, 4): same cheese as the person above means the same rank,
+    otherwise the rank is the position in the list.
+    """
     entries.sort(key=lambda entry: (-entry["cheese"], entry["username"].lower()))
 
-    # Ranks with ties (1, 2, 2, 4): same cheese as the person above means the same rank,
-    # otherwise the rank is the position in the list.
     previous = None
     for position, entry in enumerate(entries, start=1):
         if previous is not None and entry["cheese"] == previous["cheese"]:
@@ -74,3 +81,13 @@ def build_leaderboard(me: User, today: date) -> list[dict]:
         previous = entry
 
     return entries
+
+
+def with_pretend_friend(entries: list[dict], username: str, rat_image: str) -> list[dict]:
+    """Return a copy of the leaderboard with a pretend friend added, for onboarding (issue #84).
+
+    The pretend friend has no cheese and no applications. Nothing is saved: it only exists in the returned list.
+    """
+    pretend = {"username": username, "rat_image": rat_image, "cheese": 0, "private_count": 0, "is_you": False,
+               "applications": []}
+    return rank_entries([dict(entry) for entry in entries] + [pretend])

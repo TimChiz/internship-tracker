@@ -1,0 +1,71 @@
+{# Onboarding, the add-a-friend step (issue #84): a copy of the Social tab, with hints showing what to click.
+   routes/onboarding.py renders it with step set to one of:
+   - "request" (/welcome/friend-request): a pretend friend request from example_rat waits at the top, and ACCEPT glows.
+     ACCEPT is a link to the next step, so nothing is saved.
+   - "add" (/welcome/add-friend): example_rat is on the leaderboard (only on this page), and the real Add friend
+     box glows. It posts to friends.add like the real Social tab, so the user sends their first real request.
+   The leaderboard and friends' applications are the real ones (friends/leaderboard.html and
+   friends/friend_applications.html). No JavaScript. Styled by css/friends.css and css/onboarding.css. #}
+{% extends "applications/layout.html" %}
+
+{% block page_title %}Add your first friend{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/friends.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/friend_applications.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/onboarding.css') }}">
+{% endblock %}
+
+{% block main %}
+{# Not the real tab's .social-tab, which css/tabs.css hides unless the address ends in #social.
+   id="social-tour" lights up SOCIAL in the header instead (css/onboarding.css). #}
+<div id="social-tour" class="social-tour">
+  <h1 class="visually-hidden">Social</h1>
+
+  <div class="band-middle">
+    <div class="page-width social-top">
+      {% if step == "request" %}
+      {# The pretend request, made to look like one on the Friends page #}
+      <section class="panel add-friend tour-request" aria-labelledby="tour-request-title">
+        <h2 id="tour-request-title" class="social-title">Friend requests</h2>
+        <div class="tour-request-row">
+          <img class="tour-rat" src="{{ url_for('static', filename=example_rat.image) }}" alt="">
+          <p class="tour-request-text"><strong>{{ example_friend }}</strong> wants to be your friend!</p>
+          <a class="rr-btn tour-btn tour-glow" href="{{ url_for('onboarding.add_friend') }}">ACCEPT</a>
+        </div>
+        <p class="tour-coach">Someone wants to race you! Click <strong>ACCEPT</strong> to add your first friend.</p>
+      </section>
+      {% endif %}
+
+      {# The real Add friend box, the same as on the Social tab #}
+      <section class="panel add-friend" aria-labelledby="add-friend-title">
+        <h2 id="add-friend-title" class="social-title">Manage Friends</h2>
+        {% if step == "add" %}
+        <p class="tour-coach">Nice, {{ example_friend }} is your friend now, so they're on your leaderboard below. That was just practice: they aren't a real rat. Now send a request to a real friend.</p>
+        {% endif %}
+        <form method="post" action="{{ url_for('friends.add') }}" class="add-friend-form">
+          <div class="field">
+            <label for="friend-name">Username or email</label>
+            <input id="friend-name" name="identifier" class="rr-input{% if step == 'add' %} tour-glow{% endif %}" placeholder="e.g. whisker_bix" autocomplete="off" required maxlength="255"{% if step == "add" %} autofocus{% endif %}>
+          </div>
+          <button type="submit" class="rr-btn">SEND REQUEST</button>
+        </form>
+        {% if step == "add" %}
+        <p class="tour-username">Your username, to send to friends: <strong>{{ header.username }}</strong></p>
+        {% endif %}
+      </section>
+
+      <p class="tour-skip"><a href="{{ url_for('applications.index') }}">Skip the tour</a></p>
+    </div>
+  </div>
+
+  <div class="band-lower">
+    <div class="page-width social-sections">
+      {% include "friends/leaderboard.html" %}
+      {% set chips_anchor = "friend-applications" %}
+      {% include "friends/friend_applications.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

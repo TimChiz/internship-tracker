@@ -137,12 +137,12 @@ class NameYourRatTest(AuthRoutesTest):
         self.assertEqual(response.status_code, 400)
         self.assertIn("That name is taken.", response.get_data(as_text=True))
 
-    def test_valid_name_goes_to_applications(self):
+    def test_valid_name_goes_to_onboarding(self):
         self.make_user()
         self.log_in()
         response = self.client.post("/name-your-rat", data={"username": "rat_one"})
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(response.location.endswith("/applications"))
+        self.assertTrue(response.location.endswith("/welcome/friend-request"))
         self.assertEqual(db.session.query(User).filter_by(email=EMAIL).first().username, "rat_one")
 
 

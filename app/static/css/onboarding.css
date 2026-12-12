@@ -1,0 +1,106 @@
+/* The add-a-friend onboarding step (issue #84): a copy of the Social tab (templates/onboarding/social_tour.html)
+ * with the pretend request from example_rat, a glow on what to click next, and hint bubbles.
+ * The Social tab's own look comes from friends.css. Colors and fonts come from tokens.css. */
+
+/* The header's SOCIAL tab is lit on these pages, like on the real Social tab. css/tabs.css lights it only while
+   the address ends in #social, so these rules need to be more specific than its rules to win. */
+body:has(#social-tour.social-tour) .tab-link.tab-link-you {
+  --tab-text: var(--rr-ink);
+  --tab-fill: var(--rr-panel);
+}
+
+body:has(#social-tour.social-tour) .tab-link.tab-link-social {
+  --tab-text: var(--rr-action-text);
+  --tab-fill: var(--rr-action);
+}
+
+/* The pretend request: the request card sits above Manage Friends */
+.tour-request {
+  margin-bottom: 24px;
+}
+
+.tour-request-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tour-rat {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.tour-request-text {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* ACCEPT is a link, so it needs the button's centred text and no underline */
+.tour-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  text-decoration: none;
+}
+
+.tour-btn:hover {
+  color: var(--rr-action-text);
+}
+
+/* Glow: a pulsing outline that says "click here" */
+.tour-glow {
+  outline: 3px solid var(--rr-sun);
+  outline-offset: 4px;
+  animation: tour-glow 1400ms ease-in-out infinite;
+}
+
+@keyframes tour-glow {
+  50% { outline-offset: 8px; outline-color: transparent; }
+}
+
+/* Hint bubble: says what to do next. It sits in the page's flow, so nothing can cut it off. */
+.tour-coach {
+  max-width: 560px;
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--rr-action-text);
+  background: var(--rr-action);
+  border: 3px solid var(--rr-ink);
+  box-shadow: 4px 4px 0 var(--rr-sun);
+}
+
+.add-friend .tour-coach {
+  margin: 0 0 16px;
+}
+
+.tour-username {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--rr-ink-2);
+}
+
+.tour-username strong {
+  color: var(--rr-ink);
+  font-size: 18px;
+}
+
+.tour-skip {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+
+/* Less motion: the glow stays still */
+@media (prefers-reduced-motion: reduce) {
+  .tour-glow {
+    animation: none;
+  }
+}

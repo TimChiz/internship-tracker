@@ -76,4 +76,7 @@ def create_app(test_config=None):
     from .routes.leaderboard import leaderboard
     app.register_blueprint(leaderboard)
 
+    from .routes.onboarding import onboarding
+    app.register_blueprint(onboarding)
+
     return app
