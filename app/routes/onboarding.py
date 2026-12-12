@@ -4,10 +4,11 @@
    - /welcome: the race starts, then + ADD glows. The Add popup types the joke application in by itself.
    - /welcome/saved: the joke application is in the table, and its status glows. Picking Applied goes on to
    - /welcome/applied: the rat races, the count goes up by one, and the SOCIAL tab glows.
-2. The add-a-friend step (issue #84), which that SOCIAL tab opens:
-   - /welcome/friend-request: a pretend friend request from example_rat, to show how requests work.
-   - /welcome/share-username: a real Add friend form, so they send their first friend request, and their own
-     username to share. The form posts to friends.add, the same route as the Friends page.
+2. The add-a-friend step (issue #84), on a copy of the Social tab, which that SOCIAL tab opens:
+   - /welcome/friend-request: a pretend friend request from example_rat waits at the top. ACCEPT goes to step 2.
+   - /welcome/add-friend: example_rat is now on their leaderboard, and the real Add friend box glows, so they send
+     their first real request. It posts to friends.add, the same route as the Social tab and the Friends page.
+     Their own username is shown too, to send to friends.
 
 The pretend parts save nothing. The joke application and example_rat only exist on these pages, so they never stay
 in the tracker, count on the leaderboard or show up in the friends list. The only thing saved is the real friend
@@ -24,7 +25,9 @@ from app.models import Application
 from app.routes.applications import STATUS_CHOICES
 from app.routes.auth import username_required
 from app.services.applications import build_row
+from app.services.deadlines import season_label
 from app.services.header import get_header_data
+from app.services.leaderboard import build_leaderboard, with_pretend_friend
 from app.services.rats import get_rat
 
 onboarding = Blueprint("onboarding", __name__)
@@ -123,24 +126,32 @@ def applied():
     )
 
 
-@onboarding.route("/welcome/friend-request")
-@username_required
-def friend_request():
-    """Show the pretend friend request. Accept and Skip are plain links, so nothing is sent or saved."""
+def render_social_tour(step, leaderboard):
+    """Render one step of the Social tab tour (see the top of this file). step: "request" or "add"."""
+    today = app_now().date()
     return render_template(
-        "onboarding/friend_request.html",
+        "onboarding/social_tour.html",
+        step=step,
+        header=get_header_data(current_user),
+        play_race=False,
+        leaderboard=leaderboard,
+        season_label=season_label(today),
         example_friend=EXAMPLE_FRIEND,
         example_rat=get_rat(EXAMPLE_FRIEND_RAT),
     )
 
 
-@onboarding.route("/welcome/share-username")
+@onboarding.route("/welcome/friend-request")
 @username_required
-def share_username():
-    """Show the Add friend form for the first real request, and the user's own username to share."""
-    return render_template(
-        "onboarding/share_username.html",
-        example_friend=EXAMPLE_FRIEND,
-        username=current_user.username,
-        rat=get_rat(current_user.rat),
-    )
+def friend_request():
+    """Step 1: the Social tab with a pretend request from example_rat. ACCEPT is a link, so nothing is saved."""
+    return render_social_tour("request", build_leaderboard(current_user, app_now().date()))
+
+
+@onboarding.route("/welcome/add-friend")
+@username_required
+def add_friend():
+    """Step 2: example_rat is on the leaderboard (on this page only), and the real Add friend box glows."""
+    leaderboard = build_leaderboard(current_user, app_now().date())
+    example_rat = get_rat(EXAMPLE_FRIEND_RAT)
+    return render_social_tour("add", with_pretend_friend(leaderboard, EXAMPLE_FRIEND, example_rat.image))

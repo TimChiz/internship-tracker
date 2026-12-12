@@ -107,7 +107,7 @@ class AppliedTest(TourTestCase):
 
 class NothingSavedTest(TourTestCase):
     def test_going_through_every_page_saves_nothing(self):
-        for path in ("/welcome", "/welcome/saved", "/welcome/applied", "/welcome/friend-request", "/welcome/share-username"):
+        for path in ("/welcome", "/welcome/saved", "/welcome/applied", "/welcome/friend-request", "/welcome/add-friend"):
             self.page(path)
         self.assertEqual(db.session.query(Application).count(), 0)
         html = self.page("/applications")
@@ -139,10 +139,10 @@ class OrderTest(TourTestCase):
         visited.append(path)
         path = self.link_after(self.page(path), "tab-link-social tour-glow")  # the glowing SOCIAL tab
         visited.append(path)
-        path = self.link_after(self.page(path), "onboarding-btn")  # Timu's ACCEPT
+        path = self.link_after(self.page(path), "tour-btn")  # Timu's ACCEPT
         visited.append(path)
         self.page(path)
-        self.assertEqual(visited, ["/welcome", "/welcome/saved", "/welcome/applied", "/welcome/friend-request", "/welcome/share-username"])
+        self.assertEqual(visited, ["/welcome", "/welcome/saved", "/welcome/applied", "/welcome/friend-request", "/welcome/add-friend"])
 
 
     def test_skip_goes_to_the_friend_step_not_the_tracker(self):
