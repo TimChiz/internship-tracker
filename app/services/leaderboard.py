@@ -88,5 +88,6 @@ def with_pretend_friend(entries: list[dict], username: str, rat_image: str) -> l
 
     The pretend friend has no cheese and no applications. Nothing is saved: it only exists in the returned list.
     """
-    pretend = {"username": username, "rat_image": rat_image, "cheese": 0, "is_you": False, "applications": []}
+    pretend = {"username": username, "rat_image": rat_image, "cheese": 0, "private_count": 0, "is_you": False,
+               "applications": []}
     return rank_entries([dict(entry) for entry in entries] + [pretend])
