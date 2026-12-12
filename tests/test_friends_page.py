@@ -165,6 +165,15 @@ class FriendsPageTest(unittest.TestCase):
         response = self.client.post(f"/friends/{self.noku.id}/remove")
 
         self.assertEqual(response.status_code, 404)
+    
+    def test_social_tab_shows_a_waiting_request(self):
+        # klara2 asked klara; klara logs in and lands on /applications, not /friends.
+        self.add_request(self.ahmed, self.klara)
+        self.log_in(self.klara)
+
+        html = self.client.get("/applications").get_data(as_text=True)
+
+        self.assertIn("1 friend request waiting for you", html)
 
 
 if __name__ == "__main__":
