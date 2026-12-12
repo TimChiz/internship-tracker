@@ -26,3 +26,6 @@ SECTIONS = (
 TO_APPLY_STATUSES = next(
     statuses for section_id, _, statuses in SECTIONS if section_id == "to_apply"
 )
+
+# what friends see in place of a company or role its owner chose not to share (issue #90)
+PRIVATE_LABEL = "Private"

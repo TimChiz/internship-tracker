@@ -4,7 +4,6 @@
 
 MVP 2 adds friends to Rat Race. Users can send, accept and cancel friend requests, compare how many applications they've sent with their friends on a leaderboard, and see what their friends have applied to. It also adds five rats and changes how the To apply section is sorted.
 
-Everything in MVP 1 still works the same way. This document only covers what changed. For the rest, see the [MVP 1 documentation](complete_mvp1_documentation.md).
 
 ## Contents
 
@@ -35,8 +34,7 @@ Everything in MVP 1 still works the same way. This document only covers what cha
 | More rats to pick from | ✅ 7 rats, up from 2 |
 | Rolling applications at the top of To apply | ✅ |
 | Typing a link without `https://` | ✅ |
-| Choosing what friends can see (privacy settings) | ❌ planned for MVP 3 |
-| Unit tests in GitHub Actions, and `docker compose up` | ❌ not set up yet |
+| Choosing what friends can see (privacy settings) | ❌ planned for MVP 3 and awaiting user responses |
 
 ---
 
@@ -80,7 +78,7 @@ A request goes one way: if A sends one to B, only B can accept it. If B sends A 
 
 ### Other changes
 
-- **Five new rats:** adventurer, jazz, cowboy, red and pink. Name Your Rat now has 7 to flip through.
+- **Five new rats:** adventurer, jazz, cowboy, red and pink. 
 - **Rolling applications first:** in To apply, rolling applications now come before the ones with a deadline, because they can close at any time. The order is now rolling, soonest deadline, no deadline, and overdue last.
 - **Links without `https://`:** typing `stripe.com/jobs` in the link field saves `https://stripe.com/jobs`. It works whether the link is typed or pasted.
 
@@ -140,24 +138,6 @@ Cheese, ranks and seasons aren't stored. `build_leaderboard()` counts them from 
 | `GET /leaderboard` | A plain page with the leaderboard (see limitations) |
 
 `GET /applications` also takes `?friend=<username>` now, for the chips on the Social tab.
-
-### Rules worth knowing
-
-- **Only the right person can act on a request.** Only the person a request was sent to can accept it. Only the two people in it can decline or cancel it. Anyone else gets a 404, the same as for another user's application.
-- **What friends can see.** Friends see your username, rat, cheese, and the company, role and date of each application you sent this season. They never see your notes, links, deadlines, or applications you haven't sent.
-- **Seasons use New York time**, like deadlines in MVP 1. An application sent at 23:59 on May 31 counts for the season that's ending.
-
-### Tests
-
-254 tests, all passing at the MVP 2 tag (152 at MVP 1). Run them with `python -m unittest discover tests`. The new tests cover:
-
-- The friend requests table and its database checks
-- Sending, accepting, declining, cancelling and unfriending, including every error message
-- Who can act on a request
-- Seasons and their labels, including the last minute of May 31
-- Leaderboard ranks, ties, and that strangers and pending requests are left out
-- The Friends page, the Social tab and the friend chips
-- Rolling applications sorting first, and adding `https://` to links
 
 ---
 
@@ -224,6 +204,6 @@ python -m unittest discover tests
 
 ## 7. User testing and feedback
 
-- **Tests:** done in person or online, with the tester using a team member's laptop.
-- **Feedback form:** https://forms.gle/NBmvDXqwU3iDNjSP6 ([#82](https://github.com/TimChiz/internship-tracker/issues/82))
-- **Results:** to be added once testing is finished.
+- **Tests:** done in person or online, with the link deployed on vercel: https://rat-race-demo.vercel.app/
+- **Feedback form:** https://forms.gle/NBmvDXqwU3iDNjSP6
+- **Results:** https://docs.google.com/spreadsheets/d/160Jk_GLnKjrCSq0HKR8y9wGcVJk-zyulVvIpYk9R8PA/edit?usp=sharing

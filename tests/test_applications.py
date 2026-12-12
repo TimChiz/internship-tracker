@@ -13,6 +13,7 @@ from app.services.applications import (
     create_application,
     group_applications,
     validate_application_form,
+    read_visibility
 )
 from app.services.auth import claim_username, register_user
 
@@ -39,6 +40,7 @@ def row_names(section):
     return [row["name"].split(" - ")[0] for row in section["rows"]]
 
 
+
 class ValidateApplicationFormTest(unittest.TestCase):
     """Checks the rules for the Add popup."""
 
@@ -57,7 +59,21 @@ class ValidateApplicationFormTest(unittest.TestCase):
         self.assertEqual(values["company"], "Stripe")
         self.assertEqual(values["deadline"], date(2026, 11, 20))
         self.assertTrue(values["is_rolling"])
+        self.assertTrue(values["share_company"])
+        self.assertTrue(values["share_role"])
         self.assertEqual(values["notes"], "Ask Sam")
+
+    def test_reads_visibility_values_from_form(self):
+        values, errors = validate_application_form({
+            "company": "Stripe",
+            "role": "SWE Intern",
+            "visibility_form": "1",
+            "share_role": "on",
+        })
+
+        self.assertEqual(errors, {})
+        self.assertFalse(values["share_company"])
+        self.assertTrue(values["share_role"])
 
     def test_adds_https_to_a_link_without_a_scheme(self):
         values, errors = validate_application_form({
@@ -219,6 +235,15 @@ class BuildRowTest(unittest.TestCase):
         self.assertEqual(row["name"], "Stripe - SWE Intern")
         self.assertEqual(row["status_label"], "To-do")
 
+    def test_visibility_values_are_included(self):
+        row = build_row(
+            make_application(share_company=False, share_role=True),
+            TODAY,
+        )
+
+        self.assertFalse(row["share_company"])
+        self.assertTrue(row["share_role"])
+
 
 class ApplicationsPageTest(unittest.TestCase):
     """Checks the /applications routes with a real (in-memory) database."""
@@ -319,6 +344,34 @@ class ApplicationsPageTest(unittest.TestCase):
 
         html = self.client.get("/applications").get_data(as_text=True)
         self.assertNotIn("Secret Co", html)
+
+class ReadVisibilityTest(unittest.TestCase):
+    """The visibility toggles in a submitted form -> (share_company, share_role)."""
+
+    def test_form_without_toggles_shares_everything(self):
+        # Quick add and any form without the toggles: no marker.
+        self.assertEqual(read_visibility({"company": "Stripe"}), (True, True))
+
+    def test_show_full_details_shares_everything(self):
+        form = {"visibility_form": "1", "share_all": "on"}
+        self.assertEqual(read_visibility(form), (True, True))
+
+    def test_show_full_details_wins_over_the_other_two(self):
+        # share_all ticked, the other two missing: still both shared.
+        form = {"visibility_form": "1", "share_all": "on", "share_role": "on"}
+        self.assertEqual(read_visibility(form), (True, True))
+
+    def test_only_role_shared(self):
+        form = {"visibility_form": "1", "share_role": "on"}
+        self.assertEqual(read_visibility(form), (False, True))
+
+    def test_only_company_shared(self):
+        form = {"visibility_form": "1", "share_company": "on"}
+        self.assertEqual(read_visibility(form), (True, False))
+
+    def test_everything_switched_off(self):
+        # Only the marker: every toggle unticked, so share nothing.
+        self.assertEqual(read_visibility({"visibility_form": "1"}), (False, False))
 
 
 if __name__ == "__main__":

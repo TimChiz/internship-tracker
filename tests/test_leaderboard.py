@@ -1,5 +1,4 @@
-"""Tests for build_leaderboard (issue #52).
-
+"""Tests for build_leaderboard (issues #52 and #90).
 Each test gets a fresh in-memory database, so tests never touch
 ratrace.sqlite and never affect each other.
 """
@@ -8,6 +7,7 @@ import unittest
 from datetime import date, datetime
 
 from app import create_app, db
+from app.constants import PRIVATE_LABEL
 from app.models import Application, FriendRequest, User
 from app.services.leaderboard import build_leaderboard
 
@@ -45,14 +45,22 @@ class LeaderboardTest(unittest.TestCase):
         db.session.commit()
         return friend
 
-    def send(self, user: User, count: int = 1, applied_at: datetime = THIS_SEASON, status: str = "applied"):
-        """Save `count` applications for this user, sent at applied_at."""
+    def send(self, user: User, count: int = 1, applied_at: datetime = THIS_SEASON, status: str = "applied",
+             share_company: bool = True, share_role: bool = True):
+        """Save `count` applications for this user, sent at applied_at, shared as the two flags say."""
         for number in range(count):
             db.session.add(Application(
                 user_id=user.id, company=f"Company {number}", role="Intern",
                 status=status, applied_at=applied_at,
+                share_company=share_company, share_role=share_role,
             ))
         db.session.commit()
+
+    def entry_for(self, username: str) -> dict:
+        """The leaderboard entry for this username, as I (self.me) see it."""
+        for entry in build_leaderboard(self.me, TODAY):
+            if entry["username"] == username:
+                return entry
 
     def test_no_friends_gives_just_me_with_zero_cheese_and_rank_1(self):
         board = build_leaderboard(self.me, TODAY)
@@ -109,6 +117,54 @@ class LeaderboardTest(unittest.TestCase):
         self.assertEqual(set(application), {"company", "role", "applied_on", "applied_at"})
         self.assertEqual(application["applied_on"], "Nov 1, 2026")
         self.assertEqual(application["applied_at"], THIS_SEASON)
+
+    # added tests for privacy (issue #90)
+
+    def test_private_application_counts_as_cheese_but_is_not_listed(self):
+        klara = self.make_friend("klara")
+        self.send(klara, 2)
+        self.send(klara, 1, share_company=False, share_role=False)
+
+        entry = self.entry_for("klara")
+
+        self.assertEqual(entry["cheese"], 3)  # all three count
+        self.assertEqual(len(entry["applications"]), 2)  # only the shared ones are listed
+        self.assertEqual(entry["private_count"], 1)
+
+    def test_hidden_company_shows_the_label_and_keeps_the_role(self):
+        self.send(self.make_friend("klara"), 1, share_company=False)
+
+        entry = self.entry_for("klara")
+
+        self.assertEqual(entry["applications"][0]["company"], PRIVATE_LABEL)
+        self.assertEqual(entry["applications"][0]["role"], "Intern")
+        self.assertEqual(entry["private_count"], 0)  # half hidden is still listed, so not private
+
+    def test_hidden_role_shows_the_label_and_keeps_the_company(self):
+        self.send(self.make_friend("klara"), 1, share_role=False)
+
+        application = self.entry_for("klara")["applications"][0]
+
+        self.assertEqual(application["company"], "Company 0")
+        self.assertEqual(application["role"], PRIVATE_LABEL)
+
+    def test_everything_shared_gives_private_count_zero(self):
+        self.send(self.make_friend("klara"), 2)
+
+        entry = self.entry_for("klara")
+
+        self.assertEqual(entry["private_count"], 0)
+        self.assertEqual(len(entry["applications"]), 2)
+
+    def test_private_applications_still_decide_the_rank(self):
+        self.send(self.me, 1)
+        self.send(self.make_friend("klara"), 2, share_company=False, share_role=False)
+
+        board = build_leaderboard(self.me, TODAY)
+
+        # klara is first on cheese alone, even though none of her applications are listed.
+        self.assertEqual([entry["username"] for entry in board], ["klara", "me"])
+        self.assertEqual(board[0]["applications"], [])
 
 
 if __name__ == "__main__":

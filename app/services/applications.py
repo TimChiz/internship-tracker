@@ -23,6 +23,22 @@ MAX_URL_LENGTH = 2048
 # The form fields the Add popup sends, so routes and templates use the same names
 FORM_FIELDS = ("company", "role", "url", "status", "deadline", "is_rolling", "notes")
 
+def read_visibility(form) -> tuple[bool, bool]:
+    """
+    Read the "who can see this" toggles from a submitted form. Returns (share company, share_role)
+    """
+    # No toggles in this form at all (e.g. quick add): share everything, as before.
+    if "visibility_form" not in form:
+        return True, True
+    
+    # "Show full details" ticked: share both, whatever the other two say.
+    if "share_all" in form:
+        return True, True
+    
+    # "Show full details" off: each of the two toggles decides for itself.
+    return "share_company" in form, "share_role" in form
+    
+
 
 def validate_application_form(form: dict) -> tuple[dict, dict]:
     """Check the Add form and return (values, errors).
@@ -67,6 +83,7 @@ def validate_application_form(form: dict) -> tuple[dict, dict]:
         except ValueError:
             errors["deadline"] = "Enter a date like 2026-11-20."
 
+    share_company, share_role = read_visibility(form)
     values = {
         "company": company,
         "role": role,
@@ -75,6 +92,8 @@ def validate_application_form(form: dict) -> tuple[dict, dict]:
         "deadline": deadline,
         # A checkbox only appears in the form when it's ticked
         "is_rolling": "is_rolling" in form,
+        "share_company": share_company,
+        "share_role": share_role,
         "notes": notes,
     }
     return values, errors
@@ -175,6 +194,8 @@ def build_row(application: Application, today: date) -> dict:
         "status": application.status,
         "status_label": STATUS_LABELS[application.status],
         "notes": application.notes,
+        "share_company": application.share_company,
+        "share_role": application.share_role,
         "deadline_text": deadline_text,
         "has_deadline": application.deadline is not None,
         "label": label,

@@ -54,6 +54,9 @@ class Application(db.Model):
     deadline = db.Column(db.Date, nullable=True)
     is_rolling = db.Column(db.Boolean, nullable=False, default=False)
 
+    share_company = db.Column(db.Boolean, nullable=False, default=True)
+    share_role = db.Column(db.Boolean, nullable=False, default=True)
+
     # db.Text = text with no length limit, for free-form notes.
     notes = db.Column(db.Text, nullable=False, default="")
 
