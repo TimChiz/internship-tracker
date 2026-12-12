@@ -77,7 +77,7 @@ class StartTest(TourTestCase):
                 self.assertEqual("".join(letters), text)
         self.assertIn("Rolling deadline", popup)
         self.assertIn('<form method="get" action="/welcome/saved" class="tour-save"', popup)
-        self.assertIn(">Save an application link to add to your hit list</p>", popup)
+        self.assertIn(">Click SAVE to add it to your tracker</p>", popup)
 
 
 class SavedTest(TourTestCase):
