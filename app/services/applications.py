@@ -83,6 +83,7 @@ def validate_application_form(form: dict) -> tuple[dict, dict]:
         except ValueError:
             errors["deadline"] = "Enter a date like 2026-11-20."
 
+    share_company, share_role = read_visibility(form)
     values = {
         "company": company,
         "role": role,
@@ -91,6 +92,8 @@ def validate_application_form(form: dict) -> tuple[dict, dict]:
         "deadline": deadline,
         # A checkbox only appears in the form when it's ticked
         "is_rolling": "is_rolling" in form,
+        "share_company": share_company,
+        "share_role": share_role,
         "notes": notes,
     }
     return values, errors
@@ -191,6 +194,8 @@ def build_row(application: Application, today: date) -> dict:
         "status": application.status,
         "status_label": STATUS_LABELS[application.status],
         "notes": application.notes,
+        "share_company": application.share_company,
+        "share_role": application.share_role,
         "deadline_text": deadline_text,
         "has_deadline": application.deadline is not None,
         "label": label,

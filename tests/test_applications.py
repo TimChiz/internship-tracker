@@ -59,7 +59,21 @@ class ValidateApplicationFormTest(unittest.TestCase):
         self.assertEqual(values["company"], "Stripe")
         self.assertEqual(values["deadline"], date(2026, 11, 20))
         self.assertTrue(values["is_rolling"])
+        self.assertTrue(values["share_company"])
+        self.assertTrue(values["share_role"])
         self.assertEqual(values["notes"], "Ask Sam")
+
+    def test_reads_visibility_values_from_form(self):
+        values, errors = validate_application_form({
+            "company": "Stripe",
+            "role": "SWE Intern",
+            "visibility_form": "1",
+            "share_role": "on",
+        })
+
+        self.assertEqual(errors, {})
+        self.assertFalse(values["share_company"])
+        self.assertTrue(values["share_role"])
 
     def test_adds_https_to_a_link_without_a_scheme(self):
         values, errors = validate_application_form({
@@ -220,6 +234,15 @@ class BuildRowTest(unittest.TestCase):
 
         self.assertEqual(row["name"], "Stripe - SWE Intern")
         self.assertEqual(row["status_label"], "To-do")
+
+    def test_visibility_values_are_included(self):
+        row = build_row(
+            make_application(share_company=False, share_role=True),
+            TODAY,
+        )
+
+        self.assertFalse(row["share_company"])
+        self.assertTrue(row["share_role"])
 
 
 class ApplicationsPageTest(unittest.TestCase):
