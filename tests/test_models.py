@@ -33,6 +33,7 @@ class ModelsTest(unittest.TestCase):
     def tearDown(self):
         """Runs after EACH test, even a failed one: closes the database session and leaves the app context."""
         db.session.remove()
+        db.engine.dispose()
         self.ctx.pop()
 
     def add_user(self, email="a@x.com", username=None):

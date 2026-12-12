@@ -42,7 +42,9 @@ class FriendsTest(unittest.TestCase):
         # remove() throws away the session, including one left broken by an
         # IntegrityError, so the next test starts clean.
         db.session.remove()
+        db.engine.dispose()
         self.context.pop()
+        
     def make_user(self, username: str) -> User:
         """Save a user and return it (its id is set once it's committed)."""
         user = User(
