@@ -1,4 +1,4 @@
-/* The onboarding pages (issue #84): the pretend friend request and the username to share.
+/* The onboarding pages (issue #84): the pretend friend request, and the first real request with the username to share.
  * They use the sign-on layout (auth/layout.html and auth_design.css); this file adds only their own parts.
  * Colors and fonts come from tokens.css. */
 
@@ -52,11 +52,4 @@
   font-size: 32px;
   line-height: 1.1;
   overflow-wrap: anywhere; /* a long username wraps instead of running out of the box */
-}
-
-.onboarding-tip {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--rr-ink-2);
 }

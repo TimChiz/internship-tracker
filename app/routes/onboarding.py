@@ -6,10 +6,12 @@
    - /welcome/applied: the rat races, the count goes up by one, and the SOCIAL tab glows.
 2. The add-a-friend step (issue #84), which that SOCIAL tab opens:
    - /welcome/friend-request: a pretend friend request from example_rat, to show how requests work.
-   - /welcome/share-username: their own username, to send to their real friends.
+   - /welcome/share-username: a real Add friend form, so they send their first friend request, and their own
+     username to share. The form posts to friends.add, the same route as the Friends page.
 
-Nothing here is saved. The joke application and example_rat only exist on these pages, so they never stay in the
-tracker, count on the leaderboard or show up in the friends list. Every page can be skipped.
+The pretend parts save nothing. The joke application and example_rat only exist on these pages, so they never stay
+in the tracker, count on the leaderboard or show up in the friends list. The only thing saved is the real friend
+request the user sends on the last page. Every page can be skipped.
 """
 
 from dataclasses import replace
@@ -135,7 +137,7 @@ def friend_request():
 @onboarding.route("/welcome/share-username")
 @username_required
 def share_username():
-    """Show the user's own username, so they can send it to their friends."""
+    """Show the Add friend form for the first real request, and the user's own username to share."""
     return render_template(
         "onboarding/share_username.html",
         example_friend=EXAMPLE_FRIEND,

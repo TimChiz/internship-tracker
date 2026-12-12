@@ -1,5 +1,6 @@
-"""Tests for the add-a-friend onboarding step (issue #84): the pretend request from example_rat and the page
-that shows the user's own username. The step must never save a friend request or create an account."""
+"""Tests for the add-a-friend onboarding step (issue #84): the pretend request from example_rat, and the page
+where the user sends their first real request and sees their own username. The pretend request must never save
+a friend request or create an account; only the real form sends one."""
 
 import unittest
 
@@ -64,9 +65,25 @@ class OnboardingTest(unittest.TestCase):
         self.assertIn('<p class="onboarding-username-name">tim_cheese</p>', html)
         self.assertIn("images/rats/cowboy.png", html)
         self.assertIn("example_rat isn't a real rat", html)
-        self.assertIn('href="/applications">GO TO MY TRACKER</a>', html)
+        self.assertIn('<a href="/applications">Skip for now</a>', html)
 
-    def test_going_through_onboarding_saves_nothing(self):
+    def test_share_page_form_sends_a_real_request(self):
+        """The form posts to the Friends page's add route, so the first request is a real one."""
+        self.log_in(self.user)
+        html = self.page("/welcome/share-username")
+        self.assertIn('method="post" action="/friends"', html)
+        self.assertIn('name="identifier"', html)
+
+        klara = User(email="klara@example.com", password_hash="not-a-real-hash", username="klara")
+        db.session.add(klara)
+        db.session.commit()
+        response = self.client.post("/friends", data={"identifier": "klara"})
+
+        self.assertTrue(response.location.endswith("/friends"))
+        request = db.session.query(FriendRequest).one()
+        self.assertEqual((request.from_user_id, request.to_user_id, request.status), (self.user.id, klara.id, "pending"))
+
+    def test_just_viewing_onboarding_saves_nothing(self):
         self.log_in(self.user)
 
         self.page("/welcome/friend-request")
