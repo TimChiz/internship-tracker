@@ -1,1 +1,0 @@
-#friend requests, sharing permissions
