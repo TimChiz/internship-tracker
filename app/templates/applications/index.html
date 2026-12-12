@@ -145,7 +145,7 @@
   </div>
 
   <form method="post" action="{{ url_for('applications.new') }}" class="add-form">
-    {{ application_fields(form_values, form_errors, status_options, autofocus=true) }}
+    {{ application_fields(form_values, form_errors, status_options, autofocus=true, show_visibility=true) }}
 
     <div class="form-actions">
       <button type="submit" class="rr-btn">SAVE</button>
