@@ -63,12 +63,14 @@ You need **Python 3.12 or newer**.
    pip install -r requirements.txt
    ```
 
-3. **Start the app:**
+3. **Configure environment variables (optional):** copy `.env.example` to `.env`. Set `SECRET_KEY` to a random secret before deploying publicly; `DATABASE_URL` defaults to the local SQLite database.
+
+4. **Start the app:**
    ```bash
    python -m flask --app app run
    ```
 
-4. **Open http://127.0.0.1:5000** and create an account. Any email works; nothing is sent.
+5. **Open http://127.0.0.1:5000** and create an account. Any email works; nothing is sent.
 
 The database is created automatically the first time, at `instance/ratrace.sqlite`. **If you ran an older version before**, delete or rename that file first: the app doesn't update existing tables, so an old database is missing newer columns and sign-up will fail.
 
@@ -78,7 +80,7 @@ With Docker Desktop running, build the image and start the app from the reposito
 
 ```bash
 docker build -t rat-race .
-docker run --name rat-race -p 5000:5000 -v ratrace_data:/app/instance rat-race
+docker run --name rat-race --env-file .env -p 5000:5000 -v ratrace_data:/app/instance rat-race
 ```
 
 Open http://127.0.0.1:5000. The named `ratrace_data` volume keeps the SQLite database when the container is stopped or recreated. Stop the app with **Ctrl+C**; start the same container again with `docker start rat-race`. This uses Flask's development server and is intended for local development, not production.
@@ -88,7 +90,7 @@ Open http://127.0.0.1:5000. The named `ratrace_data` volume keeps the SQLite dat
 python -m unittest discover tests
 ```
 
-No API keys or accounts with other services are needed. Flask signs the login cookie with `SECRET_KEY`, which is set to a development value in `create_app()`, so running the app locally needs no setup. Before putting the app on a public website, it should be read from an environment variable instead.
+No API keys or accounts with other services are needed. `SECRET_KEY` and `DATABASE_URL` can be set in `.env` or in the process environment. If omitted, the app keeps using the development secret and local SQLite database for backwards-compatible local setup. Never use the development secret on a public website.
 
 ---
 

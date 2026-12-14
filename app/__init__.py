@@ -1,9 +1,14 @@
+import os
+
 from flask import Flask
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
+from dotenv import load_dotenv
 
 db = SQLAlchemy() #the database object shared across the project (outside create_app so that in other files we can`from app import db`)
 login_manager = LoginManager() #keeps track of who is logged in, through the session cookie
+
+load_dotenv()
 
 def create_app(test_config=None):
     """
@@ -18,13 +23,14 @@ def create_app(test_config=None):
     app = Flask(__name__) 
     #creating the app
 
-    app.config["SECRET_KEY"] = "dev" 
-    #Flask uses SECRET_KEY to sign the session cookie -> this will have to be changed with a real secret when we deploy
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev")
 
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     #the browser only sends our session cookie for requests that start on our own site, so other websites can't submit our forms as the logged-in user
 
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///ratrace.sqlite"
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
+        "DATABASE_URL", "sqlite:///ratrace.sqlite"
+    )
     #specifying which database to connect to (sqlite: means an SQLite file; /// means a file relative to the instance/ folder (created by SQLAlchemy automatically))
 
     if test_config is not None:
