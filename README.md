@@ -88,7 +88,7 @@ Open http://127.0.0.1:5000. The named `ratrace_data` volume keeps the SQLite dat
 python -m unittest discover tests
 ```
 
-No API keys or accounts with other services are needed. Flask signs the login cookie with `SECRET_KEY`, which the app reads from the environment. If it isn't set, it uses a development value, so running the app locally needs no setup. To use your own, set the `SECRET_KEY` environment variable before starting the app (with Docker, add `-e SECRET_KEY=...` to `docker run`).
+No API keys or accounts with other services are needed. Flask signs the login cookie with `SECRET_KEY`, which is set to a development value in `create_app()`, so running the app locally needs no setup. Before putting the app on a public website, it should be read from an environment variable instead.
 
 ---
 

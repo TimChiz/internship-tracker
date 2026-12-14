@@ -2,7 +2,7 @@
 
 **Rat Race MVP 3** is the final version of Rat Race. It is tagged on GitHub as [`v3.0-mvp3`](https://github.com/TimChiz/internship-tracker/tree/v3.0-mvp3).
 
-MVP 3 adds privacy settings, so students choose what their friends can see of each application, and an onboarding tour that teaches new users the app by having them use it. Waiting friend requests now show on the Social tab. It's also easier to run and check: the app runs with Docker, the package versions are fixed, the secret key can come from the environment, and the tests and a lint check run on GitHub for every pull request.
+MVP 3 adds privacy settings, so students choose what their friends can see of each application, and an onboarding tour that teaches new users the app by having them use it. Waiting friend requests now show on the Social tab. It's also easier to run and check: the app runs with Docker, the package versions are fixed, and the tests and a lint check run on GitHub for every pull request.
 
 
 ## Contents
@@ -33,7 +33,8 @@ MVP 3 adds privacy settings, so students choose what their friends can see of ea
 | Waiting friend requests shown on the Social tab | ✅ |
 | Tests and a lint check run on GitHub for every pull request (CI) | ✅ |
 | Running the app with Docker | ✅ |
-| Fixed package versions, and the secret key read from the environment | ✅ |
+| Fixed package versions | ✅ |
+| Reading the secret key from the environment | ❌ not needed to run the app locally (see limitations) |
 | Importing applications from a spreadsheet | ❌ suggested by testers, left out (see below) |
 
 ---
@@ -113,7 +114,6 @@ The app can now run in Docker, so nobody needs to install Python or the packages
 ### Settings
 
 - **Fixed package versions:** `requirements.txt` lists the exact version of every package (for example `Flask==3.1.3`), so everyone runs the app with the same packages, including Docker and GitHub Actions.
-- **The secret key:** Flask uses `SECRET_KEY` to sign the login cookie. The app now reads it from the environment. If it isn't set, it uses a development value, so running the app locally needs no setup.
 
 ---
 
@@ -134,7 +134,6 @@ The project uses layered architecture, the same as MVP 1 and MVP 2. The new and 
 | `app/templates/onboarding/` | `first_application.html` (the joke application) · `social_tour.html` (the Social tab tour) |
 | `app/templates/` | `applications/fields.html` (the visibility checkboxes) · `components/app_header.html` (the tour's hints on the count and SOCIAL) · `friends/social_tab.html` (waiting requests) |
 | `app/static/css/` | `first_application.css` · `onboarding.css` |
-| `app/__init__.py` | reads `SECRET_KEY` from the environment |
 | `.github/workflows/` | `ci.yaml` (running the tests and the lint check on GitHub) |
 | The repository root | `Dockerfile` and `.dockerignore` (running the app with Docker) · `requirements.txt` (fixed versions) |
 
@@ -209,7 +208,7 @@ Open http://127.0.0.1:5000. Stop the app with **Ctrl+C**, and start it again wit
 
 ### Notes
 
-No API keys or accounts with other services are needed. To use your own secret key instead of the development one, set the `SECRET_KEY` environment variable before starting the app (with Docker, add `-e SECRET_KEY=...` to `docker run`).
+No API keys or accounts with other services are needed.
 
 **If you ran MVP 1 or MVP 2 with Python before,** delete `instance/ratrace.sqlite` first. The app doesn't add new columns to an existing table, so an older database is missing `share_company` and `share_role`, and adding an application fails.
 
@@ -230,7 +229,7 @@ python -m unittest discover tests
 
 - **What friends see can't be changed later.** The checkboxes are only in the Add popup. The edit page doesn't have them, and `POST /applications/<id>/visibility` has no page that uses it yet.
 - **Made for laptops and desktops.** Rat Race works in a desktop browser. On a phone, some tour hints sit off the side of the table.
-- **Not set up for a public website.** Both ways of running it use Flask's development server and a SQLite file, which is fine for one person or a demo, but not for many users at once.
+- **Not set up for a public website.** Both ways of running it use Flask's development server and a SQLite file, which is fine for one person or a demo, but not for many users at once. The `SECRET_KEY` that signs the login cookie is also a fixed development value in `create_app()`. Reading it from an environment variable would be the first step before putting the app online.
 
 ---
 
@@ -241,5 +240,5 @@ python -m unittest discover tests
 | Privacy settings | `share_company` and `share_role`, `read_visibility`, and the visibility route [#91](https://github.com/TimChiz/internship-tracker/pull/91) (@klarakonkel) · hiding private details on the leaderboard [#99](https://github.com/TimChiz/internship-tracker/pull/99) (@AhmedUsmanKhan) · the checkboxes in the Add popup [#100](https://github.com/TimChiz/internship-tracker/pull/100) (@NokuChimbetete) |
 | Onboarding | The joke first application [#97](https://github.com/TimChiz/internship-tracker/pull/97), brought to main in [#102](https://github.com/TimChiz/internship-tracker/pull/102) (@NokuChimbetete) · adding a friend on the Social tab [#92](https://github.com/TimChiz/internship-tracker/pull/92) (@TimChiz) |
 | Friend requests | Waiting requests on the Social tab [#104](https://github.com/TimChiz/internship-tracker/pull/104) (@klarakonkel) |
-| Running and checking the app | The CI workflow [#86](https://github.com/TimChiz/internship-tracker/pull/86) · Docker [#101](https://github.com/TimChiz/internship-tracker/pull/101) · the secret key from the environment (@litwu1) · fixed package versions, the lint check and removing unused code [#98](https://github.com/TimChiz/internship-tracker/pull/98) (@klarakonkel) |
+| Running and checking the app | The CI workflow [#86](https://github.com/TimChiz/internship-tracker/pull/86) · Docker [#101](https://github.com/TimChiz/internship-tracker/pull/101) (@litwu1) · fixed package versions, the lint check and removing unused code [#98](https://github.com/TimChiz/internship-tracker/pull/98) (@klarakonkel) |
 | Documentation | MVP 2 documentation [#83](https://github.com/TimChiz/internship-tracker/pull/83) and its feedback results [#93](https://github.com/TimChiz/internship-tracker/pull/93) · MVP 3 documentation (@TimChiz) |
