@@ -2,7 +2,6 @@
 
 **Rat Race is an internship application tracker for undergraduate students.** It keeps every application in one place, sorts them so you always know what to do next, sends/accepts/cancels friend requests with other users, and compares your application stats with your friends' stats on a leaderboard.
 
-Built for CS162 at Minerva University by [@TimChiz](https://github.com/TimChiz), [@klarakonkel](https://github.com/klarakonkel), [@NokuChimbetete](https://github.com/NokuChimbetete), [@AhmedUsmanKhan](https://github.com/AhmedUsmanKhan) and [@litwu1](https://github.com/litwu1).
 
 ## Contents
 
@@ -30,6 +29,8 @@ What a student can do today:
 - **Watch their rat race:** the first time an application is marked as sent, the rat drives a lap in a red car.
 - **Send, accept and cancel friend requests**, and unfriend people, from the Social tab or the Friends page.
 - **Compare their application stats with their friends** on a leaderboard for the current season, and see which applications their friends have sent.
+- **Choose what friends see** of each application: the company, the role, both or neither. Every sent application still counts on the leaderboard.
+- **Learn the app on their first visit** with a short tour: a joke first application, then a pretend friend request and their first real one.
 - **Switch between day and night mode.**
 
 ---
@@ -40,7 +41,7 @@ What a student can do today:
 | --- | --- | --- | --- |
 | **MVP 1** | ✅ Done, tagged [`v1.0-mvp1`](https://github.com/TimChiz/internship-tracker/tree/v1.0-mvp1) | Accounts and Name Your Rat, the Applications table, adding, editing and deleting, the header with the racing rat, error pages | [Complete MVP 1 documentation](docs/MVP%20documentation/complete_mvp1_documentation.md) |
 | **MVP 2** | ✅ Done, tagged [`v2.0-mvp2`](https://github.com/TimChiz/internship-tracker/tree/v2.0-mvp2) | Sending, accepting and cancelling friend requests, comparing your application stats with your friends on a leaderboard, friends' applications, the You/Social tabs, 5 more rats, rolling applications first, and adding `https://` to links | [Complete MVP 2 documentation](docs/MVP%20documentation/complete_mvp2_documentation.md) |
-| **MVP 3** | Planned | The final version, shaped by what users tell us about MVP 2 | |
+| **MVP 3** | ✅ Done, tagged [`v3.0-mvp3`](https://github.com/TimChiz/internship-tracker/tree/v3.0-mvp3) | The final version: choosing what friends see of each application, an onboarding tour for new users, waiting friend requests on the Social tab, running with Docker, fixed package versions, and the tests and a lint check running on GitHub | [Complete MVP 3 documentation](docs/MVP%20documentation/complete_mvp3_documentation.md) |
 
 Each MVP is tested with real students, and their feedback decides what changes in the next one. See [User research](#user-research).
 
@@ -55,7 +56,7 @@ You need **Python 3.12 or newer**.
    git clone https://github.com/TimChiz/internship-tracker.git
    cd internship-tracker
    ```
-   To run MVP 1 exactly as it was tested, also run `git checkout v1.0-mvp1`.
+   To run an MVP exactly as it was tested, also check out its tag, for example `git checkout v2.0-mvp2`. `main` is the final version, MVP 3.
 
 2. **Install the packages:**
    ```bash
@@ -87,7 +88,7 @@ Open http://127.0.0.1:5000. The named `ratrace_data` volume keeps the SQLite dat
 python -m unittest discover tests
 ```
 
-No API keys or accounts with other services are needed.
+No API keys or accounts with other services are needed. Flask signs the login cookie with `SECRET_KEY`, which the app reads from the environment. If it isn't set, it uses a development value, so running the app locally needs no setup. To use your own, set the `SECRET_KEY` environment variable before starting the app (with Docker, add `-e SECRET_KEY=...` to `docker run`).
 
 ---
 
@@ -100,7 +101,8 @@ No API keys or accounts with other services are needed.
 | Database | SQLite, through Flask-SQLAlchemy |
 | Logins | Flask-Login, with passwords stored only as hashes |
 | Pages | Jinja templates, HTML and CSS. JavaScript is used only for day/night mode, the show-password buttons and adding `https://` to links |
-| Tests | Python's `unittest` |
+| Tests | Python's `unittest`, run on GitHub Actions for every pull request, with a `pyflakes` lint check |
+| Running it | Python 3.12 with fixed package versions in `requirements.txt`, or Docker |
 
 The project uses layered architecture:
 
@@ -116,7 +118,7 @@ internship-tracker/
 ├── app/
 │   ├── __init__.py      create_app(): builds the app and connects the database and logins
 │   ├── models.py        users, applications and friend_requests tables
-│   ├── routes/          one file per area: auth, applications, friends, leaderboard, errors, home
+│   ├── routes/          one file per area: auth, applications, friends, leaderboard, onboarding, errors, home
 │   ├── services/        the rules behind each page
 │   ├── repositories/    database queries
 │   ├── templates/       the pages (Jinja)
@@ -126,10 +128,12 @@ internship-tracker/
 ├── product/             product plans
 ├── backend_design/      the data model
 ├── frontend-design/     the design doc and mockups
-└── requirements.txt
+├── .github/workflows/   ci.yaml: the tests and lint check on GitHub
+├── Dockerfile           running the app with Docker
+└── requirements.txt     the packages, with fixed versions
 ```
 
-The [MVP 1](docs/MVP%20documentation/complete_mvp1_documentation.md#3-implementation) and [MVP 2](docs/MVP%20documentation/complete_mvp2_documentation.md#3-implementation) documentation explain every route, table and rule in detail.
+The [MVP 1](docs/MVP%20documentation/complete_mvp1_documentation.md#3-implementation), [MVP 2](docs/MVP%20documentation/complete_mvp2_documentation.md#3-implementation) and [MVP 3](docs/MVP%20documentation/complete_mvp3_documentation.md#4-implementation) documentation explain every route, table and rule in detail.
 
 ---
 
@@ -161,9 +165,19 @@ We check our ideas with students before building, and test each MVP with them af
 - **Form:** https://forms.gle/srAbjsjJYaTDjoQF9 (questions in [`docs/user_research/mvp1_feedback_form.md`](docs/user_research/mvp1_feedback_form.md))
 - **Responses:** https://docs.google.com/spreadsheets/d/19TrP4lc6EGUcYgHhIebUCTFnFtLoSi7fhRYGr-BC9zY/edit?usp=sharing
 - **What we learned, and what we changed in MVP 2:**
-  - Testers wanted **more variety in the rats** to choose from, so MVP 2 adds six new rats.
-  - Testers showed interest in competing with friends and making the plafrom more social, so MVP 2 will have social features including but not limited to a friends leaderboard and seeing the applications your friends have made.
+  - Testers wanted **more variety in the rats** to choose from, so MVP 2 adds five new rats.
+  - Testers showed interest in competing with friends and making the platform more social, so MVP 2 will have social features including but not limited to a friends leaderboard and seeing the applications your friends have made.
   - Testers did not like that you need to put https when putting the link for the application so MVP 2 will fix that.
+
+### 3. MVP 2 testing
+
+- **How:** testers used the deployed demo (https://rat-race-demo.vercel.app/) in person or online, then filled in a feedback form.
+- **Form:** https://forms.gle/NBmvDXqwU3iDNjSP6
+- **Responses:** https://docs.google.com/spreadsheets/d/160Jk_GLnKjrCSq0HKR8y9wGcVJk-zyulVvIpYk9R8PA/edit?usp=sharing
+- **What we learned, and what we changed in MVP 3** (decided at [meeting 17](docs/meetings/2026-07-12-meeting-17.md)):
+  - Testers didn't want friends to see every application they sent, which matched the 16 of 23 students who wanted privacy in the validation form. MVP 3 lets users choose whether friends see the company, the role, both or neither.
+  - New users didn't know where to start, or how adding friends worked. MVP 3 adds an onboarding tour where they add a joke application and their first friend.
+  - Some testers asked to import applications from a spreadsheet. We left this out, because it would have needed file uploads and many spreadsheet formats in the time left.
 
 ---
 
