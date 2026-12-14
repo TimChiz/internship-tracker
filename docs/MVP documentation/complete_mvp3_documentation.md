@@ -34,7 +34,6 @@ MVP 3 adds privacy settings, so students choose what their friends can see of ea
 | Tests and a lint check run on GitHub for every pull request (CI) | ✅ |
 | Running the app with Docker | ✅ |
 | Fixed package versions | ✅ |
-| Reading the secret key from the environment | ❌ not needed to run the app locally (see limitations) |
 | Importing applications from a spreadsheet | ❌ suggested by testers, left out (see below) |
 
 ---
@@ -229,8 +228,7 @@ python -m unittest discover tests
 
 - **What friends see can't be changed later.** The checkboxes are only in the Add popup. The edit page doesn't have them, and `POST /applications/<id>/visibility` has no page that uses it yet.
 - **Made for laptops and desktops.** Rat Race works in a desktop browser. On a phone, some tour hints sit off the side of the table.
-- **Not set up for a public website.** Both ways of running it use Flask's development server and a SQLite file, which is fine for one person or a demo, but not for many users at once. The `SECRET_KEY` that signs the login cookie is also a fixed development value in `create_app()`. Reading it from an environment variable would be the first step before putting the app online.
-
+- **Not set up for a public website.** Both ways of running it use Flask's development server and a SQLite file, which is fine for one person or a demo, but not for many users at once. 
 ---
 
 ## 7. Who built what
