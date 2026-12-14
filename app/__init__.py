@@ -49,7 +49,6 @@ def create_app(test_config=None):
         """
         return UserRepository.by_id(int(user_id))
 
-    from . import models
     with app.app_context():
         # Creates every table that doesn't exist yet. It never changes or deletes
         # a table that already exists, which is why changing a table later means

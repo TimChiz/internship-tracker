@@ -24,6 +24,7 @@ class AuthDatabaseTest(unittest.TestCase):
     def tearDown(self):
         """Throw the database away after each test."""
         db.session.remove()
+        db.engine.dispose()
         db.drop_all()
         self.context.pop()
 
